@@ -52,6 +52,7 @@ end
     RESTORE3 = 18
     RESTORE4 = 19
     RESTORE5 = 20
+    NoAction = 21  
 end
 # @enum Action EXPLORE1 = 1 EXPLORE2 = 2 EXPLORE3 = 3 EXPLORE4 = 4 EXPLORE5 = 5 SURFACE_MINE1 = 6 SURFACE_MINE2 = 7 SURFACE_MINE3 = 8 SURFACE_MINE4 = 9 SURFACE_MINE5 = 10 UNDERGROUND_MINE1 = 11 UNDERGROUND_MINE2 = 12 UNDERGROUND_MINE3 = 13 UNDERGROUND_MINE4 = 14 UNDERGROUND_MINE5 = 15 RESTORE1 = 16 RESTORE2 = 17 RESTORE3 = 18 RESTORE4 = 19 RESTORE5 = 20
 
@@ -87,7 +88,7 @@ Base.:-(a::Action, b::Action) = Int(a) - Int(b)
     volume_discretization = [1000, 3000, 5000]                  # In tonnes in cubic meters
     d_top_discretization = [50, 100, 150]                       # In meters
     d_bottom_discretization = [100, 200, 300]                   # In meters
-    sustainability_score_discretization = [0, -1, -3, -5]       # In percentage
+    sustainability_score_discretization = [0, -1, -3, -10]      # In percentage
     surface_mine_opened_discretization = [true, false]          # Boolean
     underground_mine_opened_discretization = [true, false]      # Boolean
     time_operated_discretization = 1:T                          # In years
@@ -136,14 +137,69 @@ end
 
 
 ## 6. Defining Action Space (POMDPs.actions)
-# Returns a list of all possible actions.
+# Initial Phase (Exploration or No Action):
+# - Start with exploration or no action, possibly adding a check for high sustainability risk.
+# Transition to Mining (Surface or Underground):
+# - Allow the transition to mining (either surface or underground) only after exploration.
+# Surface Mining:
+# - Allow surface mining actions while the depth is less than or equal to 200 meters.
+# - Allow a transition to underground mining once the depth exceeds 200 meters.
+# Maximizing NPV:
+# - Continue mining (surface or underground) until profitability is achieved, then allow the transition to restoration.
 
-function POMDPs.actions(p::SusMinExPOMDP)
-    return [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5, 
-            SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5, 
-            UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5, 
-            RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
+# Updated POMDPs.actions function with NoAction logic
+function POMDPs.actions(p::SusMinExPOMDP, s::State)
+    available_actions = []
+
+    # High sustainability risk check: allow only NoAction if risk is high (e.g., score ≤ -10)
+    if minimum(s.sustainability_score) <= -10
+        return [NoAction]  # Only NoAction available due to high sustainability risk
+    end
+
+    # Phase 1: Exploration phase (if no mines are open yet)
+    if all(!s.surface_mine_opened) && all(!s.underground_mine_opened)
+        push!(available_actions, EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5, NoAction)
+    
+    # Phase 2: Mining phase - transitioning from exploration to mining
+    elseif any(s.surface_mine_opened) || any(s.underground_mine_opened)
+        # Check if surface mining is allowed based on depth
+        for i in 1:p.num_targets
+            if !s.surface_mine_opened[i] && !s.underground_mine_opened[i] && s.d_top[i] <= 200
+                # Allow opening surface mines if depth condition is met
+                push!(available_actions, Action(SURFACE_MINE1 + i - 1))
+            elseif s.surface_mine_opened[i]
+                # Allow continued surface mining or transitioning to underground if depth > 200
+                push!(available_actions, Action(SURFACE_MINE1 + i - 1))
+                if s.d_top[i] > 200
+                    push!(available_actions, Action(UNDERGROUND_MINE1 + i - 1))
+                end
+            elseif s.underground_mine_opened[i]
+                # Allow continued underground mining
+                push!(available_actions, Action(UNDERGROUND_MINE1 + i - 1))
+            end
+        end
+        # Include NoAction if mining is an option
+        push!(available_actions, NoAction)
+    end
+
+    # Phase 3: Restoration phase - after maximizing NPV
+    for i in 1:p.num_targets
+        if (s.surface_mine_opened[i] || s.underground_mine_opened[i]) && s.volume[i] <= 0
+            # Allow restoration if NPV maximized (indicated here by volume depleted)
+            push!(available_actions, Action(RESTORE1 + i - 1))
+        end
+    end
+
+    return available_actions
 end
+
+## Returns a list of all possible actions.
+# function POMDPs.actions(p::SusMinExPOMDP)
+#     return [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5, 
+#             SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5, 
+#             UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5, 
+#             RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
+# end
 
 
 ## 7. Initial State Function (POMDPs.initialstate)
@@ -248,53 +304,41 @@ function POMDPs.observation(p::SusMinExPOMDP, s::State, a::Action, sp::State)
     end
 end
 
-## Conversaion we had about the observastion function:
-# observation function
-# if we take action explore at site i, we get
-#1. the grade of the ore at site i = Normal(grade[i], σ_grade) #TODO: add σ_grade to the problem struct
-#2. the volume of the ore at site i = Normal(volume[i], σ_volume) #TODO: add σ_volume to the problem struct
-#3. the distance from the top at site i = Normal(d_top[i], σ_d_top) #TODO: add σ_d_top to the problem struct
-#4. the distance from the bottom at site i = Normal(d_bottom[i], σ_d_bottom) #TODO: add σ_d_bottom to the problem struct
-#5. the sustainability score at site i = Normal(sustainability_score[i], σ_sustainability_score) #TODO: add σ_sustainability_score to the problem struct
-# dist_gi = Normal(0.1, 0.01)
-# dist_vi = Normal(0.3, 0.01)
-# dist_d_topi = Normal(50, 5)
-# dist_d_bottomi = Normal(100, 10)
-# dist_sustainability_scorei = Normal(0, 0.1)
-# joint_dist = product_distribution(dist_gi, dist_vi, dist_d_topi, dist_d_bottomi, dist_sustainability_scorei)
-# rand(joint_dist)
-#define the function POMDPS.observation(....)
-#if action  is explore:
-    #identify the site number i
-    #construct the product_distirbution above
-    #return the product_distribution
-#we will do together: adding sentinel distribution so that the observation will return -1 for unexplored site at time t, and the actual observation at time t for the explored site
-
-
 
 ## 10. Reward Function (POMDPs.reward)
-# The reward function calculates the reward based on the action taken and the resulting state.
-
+# The reward function now calculates profit based on ore volume and grade when mines are open.
+# revenue = ore_price_per_ton × grade × volume
 function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
     r = 0.0  # Initialize reward
     
+    # Parameters for mining profit
+    ore_price_per_ton = 50.0  # Price per ton of ore mined, in thousands of dollars
+
     # Exploration cost
     if a in [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]      # Check if the action is an exploration action
         r -= p.cost_explore                                         # Exploration cost          
-        r -= p.sustainability_cost_explore                          # New sustainability cost during exploration
+        r -= p.sustainability_cost_explore                          # Sustainability cost during exploration
     
-    # Underground mining costs
-    elseif a in [UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5]     # Check if the action is an underground mining action
+    # Underground mining costs and profit
+    elseif a in [UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5]
+        site_index = a - UNDERGROUND_MINE1 + 1
         r -= p.cost_open_underground_mine                           # Cost of opening an underground mine
         r -= p.sustainability_cost_open_underground_mine            # Sustainability cost of opening an underground mine
-    
-    # Surface mining costs
-    elseif a in [SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5]                         # Check if the action is a surface mining action
+        # Calculate revenue based on volume and grade
+        revenue = ore_price_per_ton * s.grade[site_index] * s.volume[site_index]
+        r += revenue                                                # Add profit from mining
+
+    # Surface mining costs and profit
+    elseif a in [SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5]
+        site_index = a - SURFACE_MINE1 + 1
         r -= p.cost_open_surface_mine                               # Cost of opening a surface mine
         r -= p.sustainability_cost_open_surface_mine                # Sustainability cost of opening a surface mine
-    
+        # Calculate revenue based on volume and grade
+        revenue = ore_price_per_ton * s.grade[site_index] * s.volume[site_index]
+        r += revenue                                                # Add profit from mining
+
     # Restoration costs and sustainability recovery
-    elseif a in [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]  # Check if the action is a restoration action
+    elseif a in [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
         r -= p.cost_restore_mine                                    # Cost of restoring a mine  
         r += p.sustainability_cost_restore_mine                     # Sustainability recovery benefit
     end
@@ -302,27 +346,41 @@ function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
     return r
 end
 
-## Conversaion we had about the reward function:
-#reward function POMDPs.reward(....)
-#initiate r = 0
-#if we explore, some cost is incurred TODO: add cost of exploration to the problem struct
-# r += -p.cost_explore
-#if we open an underground mine, some cost is incurred (less than surface mine): TODO: add cost of opening mines to the problem struct
-# r += -p.cost_open_underground_mine 
-#if we open an underground mine, some sustainability cost is incurred: TODO: add sustainability cost of opening mines to the problem struct
-# r += -p.sustainability_cost_open_underground_mine 
-#if we open an surface mine, some cost is incurred: TODO: add cost of opening mines to the problem struct
-# r += -p.cost_open_surface_mine 
-#if we open an surface mine, some sustainability cost is incurred: TODO: add sustainability cost of opening mines to the problem struct
-# r += -p.sustainability_cost_open_surface_mine 
-#if we restore a mine, some cost is incurred: TODO: add cost of restoring mines to the problem struct
-# r += -p.cost_restore_mine
-#if we restore a mine, some sustainability cost is reverted: TODO: subtract sustainability cost of restoring mines to the problem struct
-# r += +p.sustainability_cost_restore_mine
-#return r
+
+
+
+
+# ## 10. Reward Function (POMDPs.reward)
+# # The reward function calculates the reward based on the action taken and the resulting state.
+
+# function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
+#     r = 0.0  # Initialize reward
+    
+#     # Exploration cost
+#     if a in [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]      # Check if the action is an exploration action
+#         r -= p.cost_explore                                         # Exploration cost          
+#         r -= p.sustainability_cost_explore                          # New sustainability cost during exploration
+    
+#     # Underground mining costs
+#     elseif a in [UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5]     # Check if the action is an underground mining action
+#         r -= p.cost_open_underground_mine                           # Cost of opening an underground mine
+#         r -= p.sustainability_cost_open_underground_mine            # Sustainability cost of opening an underground mine
+    
+#     # Surface mining costs
+#     elseif a in [SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5]                         # Check if the action is a surface mining action
+#         r -= p.cost_open_surface_mine                               # Cost of opening a surface mine
+#         r -= p.sustainability_cost_open_surface_mine                # Sustainability cost of opening a surface mine
+    
+#     # Restoration costs and sustainability recovery
+#     elseif a in [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]  # Check if the action is a restoration action
+#         r -= p.cost_restore_mine                                    # Cost of restoring a mine  
+#         r += p.sustainability_cost_restore_mine                     # Sustainability recovery benefit
+#     end
+    
+#     return r
+# end
+
 
 #belief
-
-
 POMDPs.initialize_belief(pomdp::SusMinExPOMDP) = initialstate(pomdp)
 POMDPs.discount(p::SusMinExPOMDP) = p.discount
