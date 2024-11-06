@@ -1,3 +1,4 @@
+using Plots
 using POMDPs
 using D3Trees
 using BasicPOMCP
@@ -5,8 +6,10 @@ using POMDPPolicies
 using POMDPSimulators
 using ParticleFilters
 
+
 include("../src/pomdp.jl")
 include("../src/policies.jl")
+include("../src/viz.jl")
 
 p = SusMinExPOMDP()
 rng = MersenneTwister(2)   # Set a random number generator
@@ -27,6 +30,7 @@ hr = HistoryRecorder(max_steps=30, rng=rng)
 
 #visualize the tree
 a, info = action_info(pomcp_policy, initialstate(p), tree_in_info=true)
-inchrome(D3Tree(info[:tree], init_expand=3))
+# inchrome(D3Tree(info[:tree], init_expand=3))
 
-println("Done")
+df = parse_hist(phist)
+plt = plot_results(p, df)
