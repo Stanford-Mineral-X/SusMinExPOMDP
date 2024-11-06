@@ -55,6 +55,8 @@ end
 end
 # @enum Action EXPLORE1 = 1 EXPLORE2 = 2 EXPLORE3 = 3 EXPLORE4 = 4 EXPLORE5 = 5 SURFACE_MINE1 = 6 SURFACE_MINE2 = 7 SURFACE_MINE3 = 8 SURFACE_MINE4 = 9 SURFACE_MINE5 = 10 UNDERGROUND_MINE1 = 11 UNDERGROUND_MINE2 = 12 UNDERGROUND_MINE3 = 13 UNDERGROUND_MINE4 = 14 UNDERGROUND_MINE5 = 15 RESTORE1 = 16 RESTORE2 = 17 RESTORE3 = 18 RESTORE4 = 19 RESTORE5 = 20
 
+Base.:+(a::Action, b::Action) = Int(a) + Int(b)
+Base.:-(a::Action, b::Action) = Int(a) - Int(b)
 
 ## 4. Defining the POMDP Model (SusMinExPOMDP)
 # This struct defines the POMDP problem.
@@ -158,7 +160,20 @@ function POMDPs.initialstate(p::SusMinExPOMDP)
         underground_mine_opened = [false for i in 1:p.num_targets],
         time_operated = [0 for i in 1:p.num_targets]
     )
-    return Deterministic(s0)
+
+    s1 = State(
+        grade = [rand(p.rng, p.grade_discretization) for i in 1:p.num_targets],
+        volume = [rand(p.rng, p.volume_discretization) for i in 1:p.num_targets],
+        d_top = [rand(p.rng, p.d_top_discretization) for i in 1:p.num_targets],
+        d_bottom = [rand(p.rng, p.d_bottom_discretization) for i in 1:p.num_targets],
+        sustainability_score = [rand(p.rng, p.sustainability_score_discretization) for i in 1:p.num_targets],
+        surface_mine_opened = [false for i in 1:p.num_targets],
+        underground_mine_opened = [false for i in 1:p.num_targets],
+        time_operated = [0 for i in 1:p.num_targets]
+    )
+
+
+    return SparseCat([s0, s1], [0.5, 0.5])
 end
 
 
@@ -306,70 +321,8 @@ end
 # r += +p.sustainability_cost_restore_mine
 #return r
 
-##############################
-## Testing the Reward Function
-p = SusMinExPOMDP()
-s0 = State(
-    grade=[0.3, 0.5, 0.1, 0.1, 0.1], 
-    volume=[5000.0, 5000.0, 1000.0, 5000.0, 1000.0],
-    d_top=[100.0, 150.0, 50.0, 100.0, 50.0],
-    d_bottom=[300.0, 200.0, 300.0, 300.0, 300.0],
-    sustainability_score=[-1.0, -3.0, -1.0, -5.0, -3.0],
-    surface_mine_opened=[false, false, false, false, false],
-    underground_mine_opened=[false, false, false, false, false],
-    time_operated=[0, 0, 0, 0, 0]
-)
+#belief
 
-actions_to_test = [EXPLORE1, SURFACE_MINE1, UNDERGROUND_MINE1, RESTORE1]
-for action in actions_to_test
-    r = POMDPs.reward(p, s0, action)
-    println("Reward for action $action: $r")
-end
 
-################################################################################
-#create a base fcuntion - or + for action1 action2 = Int(action1) + Int(action2)
-Base.:+(a::Action, b::Action) = Int(a) + Int(b)
-Base.:-(a::Action, b::Action) = Int(a) - Int(b)
-
-####################
-## Testing the Model
-# We can now test the model by creating an instance of the SusMinExPOMDP struct and using the functions we defined.
-rng = MersenneTwister(2)   # Set a random number generator
-p = SusMinExPOMDP()        # Create an instance of the POMDP
-p_0 = initialstate(p)      # Get the initial state
-s0 = rand(rng, p_0)        # Sample the initial state
-a = rand(rng, actions(p))  # Select a random action
-p_sp = transition(p, s0, a) # Get the next state distribution based on the transition
-sp = rand(rng, p_sp)        # Sample the next state
-
-#####################
-# Get the observation
-obs_dist = POMDPs.observation(p, s0, a, sp)
-# Sample from the observation distribution
-obs = rand(p.rng, obs_dist)
-# Print the observation
-println("Observation: ", obs)
-
-############
-#next steps:
-s = deepcopy(sp)
-a = rand(rng, actions(p))
-
-###################################
-## Testing the Observation Function
-# Create an instance of the POMDP
-p = SusMinExPOMDP()
-# Get an initial state
-p_0 = initialstate(p)
-s0 = rand(p.rng, p_0)
-# Select an exploration action
-a = EXPLORE2
-# Transition to a new state
-p_sp = transition(p, s0, a)
-sp = rand(p.rng, p_sp)
-# Get the observation
-obs_dist = POMDPs.observation(p, s0, a, sp)
-# Sample from the observation distribution
-obs = rand(p.rng, obs_dist)
-# Print the observation
-println("Observation: ", obs)
+POMDPs.initialize_belief(pomdp::SusMinExPOMDP) = initialstate(pomdp)
+POMDPs.discount(p::SusMinExPOMDP) = p.discount
