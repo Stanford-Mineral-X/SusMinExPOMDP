@@ -26,7 +26,7 @@ b0 = ParticleCollection(support(initialize_belief(p)))
 #simulator
 hr = HistoryRecorder(max_steps=30, rng=rng)
 @time rhist = simulate(hr, p, random_policy, up, b0)
-@time phist = simulate(hr, p, pomcp_policy, up, b0)
+@time phist = simulate(hr, p, pomcp_policy, up, b0, rand(b0))
 
 #visualize the tree
 a, info = action_info(pomcp_policy, initialstate(p), tree_in_info=true)

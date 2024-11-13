@@ -2,7 +2,6 @@
 BasicPOMCP = "d721219e-3fc6-5570-a8ef-e5402f47c49e"
 D3Trees = "e3df1716-f71e-5df9-9e2d-98e193103c45"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
-POMDPModelTools = "08074719-1b2a-587c-a292-00f91cc44415"
 POMDPPolicies = "182e52fb-cfd0-5e46-8c26-fd0667c990f4"
 POMDPSimulators = "e0d0a172-29c6-5d4e-96d0-f262df5d01fd"
 POMDPTools = "7588e00f-9cae-40de-98dc-e0c70c48cdd7"
