@@ -1,8 +1,8 @@
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.10.4"
+julia_version = "1.10.5"
 manifest_format = "2.0"
-project_hash = "d8fde4bb836056bb4eb5eaf23f9846ddf2d5a83f"
+project_hash = "8f3d7c0f6cc53f25a8e47a01db5af6986ae4be1f"
 
 [[deps.AbstractTrees]]
 git-tree-sha1 = "2d9c9a55f9c93e8887ad391fbae72f8ef55e1177"
@@ -753,6 +753,12 @@ git-tree-sha1 = "949347156c25054de2db3b166c52ac4728cbad65"
 uuid = "90014a1f-27ba-587c-ab20-58faa44d9150"
 version = "0.11.31"
 
+[[deps.POMCPOW]]
+deps = ["BasicPOMCP", "Colors", "D3Trees", "MCTS", "POMDPTools", "POMDPs", "Parameters", "ParticleFilters", "Printf", "Random"]
+git-tree-sha1 = "361c00286d1fa80f917ba24d8d3c607a1240dc94"
+uuid = "4c53ee00-974c-466f-8fa5-8dd73959bbab"
+version = "0.3.10"
+
 [[deps.POMDPLinter]]
 deps = ["Logging"]
 git-tree-sha1 = "cb2a591ec2418b81947ea23c098064c8b8bd3550"
@@ -1460,7 +1466,7 @@ version = "0.15.2+0"
 [[deps.libblastrampoline_jll]]
 deps = ["Artifacts", "Libdl"]
 uuid = "8e850b90-86db-534c-a0d3-1478176c7d93"
-version = "5.8.0+1"
+version = "5.11.0+0"
 
 [[deps.libdecor_jll]]
 deps = ["Artifacts", "Dbus_jll", "JLLWrappers", "Libdl", "Libglvnd_jll", "Pango_jll", "Wayland_jll", "xkbcommon_jll"]

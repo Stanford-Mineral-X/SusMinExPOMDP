@@ -1,36 +1,72 @@
 using Plots
+using Measures
 using POMDPs
-using D3Trees
+using POMDPTools
+using POMDPSimulators
+using Random
 using BasicPOMCP
 using POMDPPolicies
-using POMDPSimulators
 using ParticleFilters
-
 
 include("../src/pomdp.jl")
 include("../src/policies.jl")
 include("../src/viz.jl")
 
-p = SusMinExPOMDP()
-rng = MersenneTwister(2)   # Set a random number generator
+# Set a random number generator
+rng = MersenneTwister()
 
-#policies
-random_policy = RandPolicy(p)
-pomcp_policy = solve(POMCPSolver(), p)
+# Define your POMDP model
+pomdp = SusMinExPOMDP()
 
-#initialize experiment
+# Define policies
+random_policy = RandomPolicy(pomdp)
+pomcp_solver = POMCPSolver(tree_queries=1000)
+pomcp_policy = solve(pomcp_solver, pomdp)
+
+# Define a belief updater
 num_particles = 100
-up = BootstrapFilter(p, num_particles, rng)
-b0 = ParticleCollection(support(initialize_belief(p)))
+belief_updater = BootstrapFilter(pomdp, num_particles, rng)
 
-#simulator
-hr = HistoryRecorder(max_steps=30, rng=rng)
-@time rhist = simulate(hr, p, random_policy, up, b0)
-@time phist = simulate(hr, p, pomcp_policy, up, b0)
+# Initialize belief
+initial_belief = initialize_belief(pomdp)
+b0 = ParticleCollection(support(initial_belief))
 
-#visualize the tree
-a, info = action_info(pomcp_policy, initialstate(p), tree_in_info=true)
-# inchrome(D3Tree(info[:tree], init_expand=3))
+# Maximum steps
+max_steps = 30
 
-df = parse_hist(phist)
-plt = plot_results(p, df)
+# Simulate with random policy using stepthrough
+@time begin
+    random_hist = []
+    sim_iterator = stepthrough(pomdp, random_policy, belief_updater, b0; rng=rng, max_steps=max_steps)
+    for step in sim_iterator
+        push!(random_hist, step)
+    end
+end
+
+# Simulate with POMCP policy using stepthrough
+@time begin
+    pomcp_hist = []
+    sim_iterator = stepthrough(pomdp, pomcp_policy, belief_updater, b0; rng=rng, max_steps=max_steps)
+    for step in sim_iterator
+        push!(pomcp_hist, step)
+    end
+end
+
+# Parse and plot results for POMCP policy
+df_pomcp = parse_hist(pomdp, pomcp_hist)
+p_actions = plot_results(pomdp, df_pomcp)
+
+# Extract ore prices over time from POMCP simulation
+ore_prices = [step.s.ore_price_per_ton for step in pomcp_hist]
+T = length(ore_prices)  # Total number of time steps
+
+# Plot ore price over time
+p_ore_price = plot_ore_price(ore_prices; T=T)
+
+# Display the plots
+# display(p_actions)
+# display(p_ore_price)
+
+# Optionally, combine the plots
+p_combined = plot(p_actions, p_ore_price, layout=(2, 1))
+display(p_combined)
