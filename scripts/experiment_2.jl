@@ -14,7 +14,7 @@ include("../src/viz.jl")
 rng = MersenneTwister()
 
 # Define your POMDP model
-pomdp = SusMinExPOMDP(rng=rng)
+pomdp = SusMinExPOMDP()
 
 # Define policies
 random_policy = RandPolicy(pomdp)
@@ -38,6 +38,28 @@ max_steps = 30
         push!(random_hist, step)
     end
 end
+
+# Access the initial state used in the simulation
+initial_state = random_hist[1].s  # The state at the first time step
+
+# Print the initial state used in the simulation
+println("Initial state used in the simulation:")
+for target in 1:pomdp.num_targets
+    println("  Target $(target):")
+    println("    Grade: $(initial_state.grade[target])")
+    println("    Volume: $(initial_state.volume[target])")
+    println("    d_top: $(initial_state.d_top[target])")
+    println("    d_bottom: $(initial_state.d_bottom[target])")
+    println("    Sustainability Score: $(initial_state.sustainability_score[target])")
+    println("    Surface Mine Opened: $(initial_state.surface_mine_opened[target])")
+    println("    Underground Mine Opened: $(initial_state.underground_mine_opened[target])")
+    println("    Time Operated: $(initial_state.time_operated[target])")
+    println("    Investment Made Surface: $(initial_state.investment_made_surface[target])")
+    println("    Investment Made Underground: $(initial_state.investment_made_underground[target])")
+    println("    Explored: $(initial_state.explored[target])")
+end
+println("  Ore Price per Ton: $(initial_state.ore_price_per_ton)")
+println()
 
 # Parse and plot results for random policy
 df_random = parse_hist(pomdp, random_hist)
