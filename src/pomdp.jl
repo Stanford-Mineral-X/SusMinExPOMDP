@@ -24,7 +24,8 @@ using Distributions     # For working with probability distributions
     investment_made_surface::Vector{Bool}       # Vector tracking if investment has been made in surface mining at each site
     investment_made_underground::Vector{Bool}   # Vector tracking if investment has been made in underground mining at each site
     explored::Vector{Bool}                      # Vector tracking if exploration has been done at each site
-    ore_price_per_ton::Float64                  # Price per ton of ore mined, in thousands of dollars
+    ore_price_per_ton::Float64                  # Price per ton of ore mined, in Millions of dollars
+    restored::Vector{Bool}                      # This field to track restoration and prevent other actions
 end
 
 
@@ -89,46 +90,46 @@ end
     discount::Float64 = 0.9                                     # Discount factor for future rewards
 
     # Ore price parameters
-    initial_ore_price_per_ton::Float64 = 9.0                    # Initial price per ton in thousands of dollars
+    initial_ore_price_per_ton::Float64 = 0.009                  # Initial price per ton in Millions of dollars
     ore_price_mean_growth::Float64 = 0.066                      # Average growth rate of copper prices over the last 10 years is 6.6%
     ore_price_volatility::Float64 = 0.1                         # Annual volatility (standard deviation)
 
     # Exploration costs
-    cost_explore::Float64 = 200.0                               # Cost of exploration in thousands of dollars  
-    sustainability_cost_explore::Float64 = 50.0                 # Small sustainability cost during exploration
+    cost_explore::Float64 = 100.0                               # Cost of exploration in Millions of dollars  
+    sustainability_cost_explore::Float64 = 20.0                 # Small sustainability cost during exploration
 
     # Investment costs CAPEX
-    cost_invest_surface::Float64 = 4000.0                       # Cost of investing in surface mining
-    sustainability_cost_invest_surface::Float64 = 300.0         # Sustainability cost of surface investment
-    cost_invest_underground::Float64 = 2000.0                   # Cost of investing in underground mining
-    sustainability_cost_invest_underground::Float64 = 100.0     # Sustainability cost of underground investment
+    cost_invest_surface::Float64 = 4000.0                       # Cost of investing in surface mining in Millions of dollars 
+    sustainability_cost_invest_surface::Float64 = 100.0         # Sustainability cost of surface investment
+    cost_invest_underground::Float64 = 2000.0                   # Cost of investing in underground mining in Millions of dollars 
+    sustainability_cost_invest_underground::Float64 = 10.0      # Sustainability cost of underground investment
     
     # Mining costs (operational costs per time step) OPEX
-    cost_operate_surface_mine::Float64 = 200.0                      # Operational cost per time step (if any)
-    sustainability_cost_operate_surface_mine::Float64 = 300.0       # Sustainability cost per time step
-    cost_operate_underground_mine::Float64 = 150.0                  # Operational cost per time step (if any)
-    sustainability_cost_operate_underground_mine::Float64 = 100.0   # Sustainability cost per time step
+    cost_operate_surface_mine::Float64 = 4.0                       # Operational cost in Millions of dollars 
+    sustainability_cost_operate_surface_mine::Float64 = 0.1        # Sustainability cost in Millions of dollars 
+    cost_operate_underground_mine::Float64 = 2.0                   # Operational cost in Millions of dollars 
+    sustainability_cost_operate_underground_mine::Float64 = 0.01   # Sustainability cost in Millions of dollars 
     
     # Restoration costs
-    cost_restore_mine::Float64 = 2000.0                             # Cost of restoring a mine
-    sustainability_cost_restore_mine::Float64 = 1000.0              # Sustainability cost of restoring a mine 
+    cost_restore_mine::Float64 = 200.0                             # Cost of restoring a mine in Millions of dollars 
+    sustainability_cost_restore_mine::Float64 = 100.0              # Sustainability cost of restoring a mine in Millions of dollars  
 
     # State space discretization
-    grade_discretization = [0.1, 0.15, 0.2, 0.25, 0.3, 0.5]                 # In percentage
-    volume_discretization = [1000, 2000, 3000, 4000, 5000]                  # In tonnes in cubic meters
-    d_top_discretization = [50, 100, 150]                                   # In meters
-    d_bottom_discretization = [200, 250, 300]                               # In meters
-    sustainability_score_discretization = [0, -1, -2, -3, -4, -5, -10]      # In percentage
-    surface_mine_opened_discretization = [true, false]                      # Boolean
-    underground_mine_opened_discretization = [true, false]                  # Boolean
-    time_operated_discretization = 1:T                                      # In years
+    grade_discretization = [0.1, 0.15, 0.2, 0.25, 0.3, 0.5]                      # In percentage
+    volume_discretization = [10000000, 20000000, 30000000, 40000000, 50000000]   # In tonnes in cubic meters
+    d_top_discretization = [25, 50, 100, 150, 200]                               # In meters
+    d_bottom_discretization = [200, 250, 300, 350, 400]                          # In meters
+    sustainability_score_discretization = [0, -1, -2, -3, -4, -5, -100]           # In percentage
+    surface_mine_opened_discretization = [true, false]                           # Boolean
+    underground_mine_opened_discretization = [true, false]                       # Boolean
+    time_operated_discretization = 1:T                                           # In years
     
     # Transition parameters
-    rng = MersenneTwister()                                    # Random number generator seed
-    Δgrade = 0.02                                               # Change in grade per time step
-    Δvolume = 100                                               # Change in volume per time step
-    Δd_top = 5                                                  # Change in distance from the top
-    Δsustainability_score = -0.5                                # Change in sustainability score
+    rng = MersenneTwister(2023)                                    # Random number generator seed
+    Δgrade = 0.02                                              # Change in grade per time step
+    Δvolume = 1000000                                           # Change in volume per time step
+    Δd_top = 5                                                 # Change in distance from the top
+    Δsustainability_score = -0.5                               # Change in sustainability score
     
     # New obse
     
@@ -178,59 +179,76 @@ end
 # Maximizing NPV:
 # - Continue mining (surface or underground) until profitability is achieved, then transition to restoration.
 
-POMDPs.actions(p::SusMinExPOMDP) = [
-    EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5,
-    INVEST_SURFACE1, INVEST_SURFACE2, INVEST_SURFACE3, INVEST_SURFACE4, INVEST_SURFACE5,
-    INVEST_UNDERGROUND1, INVEST_UNDERGROUND2, INVEST_UNDERGROUND3, INVEST_UNDERGROUND4, INVEST_UNDERGROUND5,
-    SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5,
-    UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5,
-    RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5,
-    NoAction
-]
+# POMDPs.actions(p::SusMinExPOMDP) = [
+#     EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5,
+#     INVEST_SURFACE1, INVEST_SURFACE2, INVEST_SURFACE3, INVEST_SURFACE4, INVEST_SURFACE5,
+#     INVEST_UNDERGROUND1, INVEST_UNDERGROUND2, INVEST_UNDERGROUND3, INVEST_UNDERGROUND4, INVEST_UNDERGROUND5,
+#     SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5,
+#     UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5,
+#     RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5,
+#     NoAction
+# ]
 
 function filtered_actions(p::SusMinExPOMDP, s::State)
     available_actions = [NoAction]
 
     for i in 1:p.num_targets
-        # Phase 1: Exploration phase
+        # **Skip if the site has been restored**
+        if s.restored[i]
+            continue
+        end
 
-        # High sustainability risk check: allow only NoAction if risk is high (e.g., score ≤ -10)
+        # **Skip if the sustainability risk is high**
         if s.sustainability_score[i] <= -10
             continue
         end
 
+        # **Phase 1: Exploration phase**
         if !s.explored[i]
-            # Exploration must occur first or do nothing
+            # Exploration must occur first
             push!(available_actions, Action(Int(EXPLORE1) + i - 1))
+        end
 
-        # Phase 2: Investment phase
-        elseif s.explored[i] && !s.investment_made_surface[i] && !s.investment_made_underground[i]
-            # Allow investment in surface or underground mining
-            push!(available_actions, Action(Int(INVEST_SURFACE1) + i - 1))
-            push!(available_actions, Action(Int(INVEST_UNDERGROUND1) + i - 1))
+        # **Phase 2: Investment phase**
+        if s.explored[i] && !s.investment_made_surface[i] && !s.investment_made_underground[i]
+            # **Depth constraints for investment**
+            if s.d_top[i] < 200
+                # Allow investment in surface mining
+                push!(available_actions, Action(Int(INVEST_SURFACE1) + i - 1))
+            end
+            if s.d_top[i] >= 200
+                # Allow investment in underground mining
+                push!(available_actions, Action(Int(INVEST_UNDERGROUND1) + i - 1))
+            end
+        end
 
-        # Phase 3: Mining phase (after investment)
-        elseif s.investment_made_surface[i] || s.investment_made_underground[i]
+        # **Phase 3: Mining phase (after investment)**
+        if s.investment_made_surface[i] || s.investment_made_underground[i]
+            # **Start surface mining if investment made and not yet opened**
             if s.investment_made_surface[i] && !s.surface_mine_opened[i]
-                # Start surface mining if investment made
                 push!(available_actions, Action(Int(SURFACE_MINE1) + i - 1))
-            elseif s.investment_made_underground[i] && !s.underground_mine_opened[i]
-                # Start underground mining if investment made
+            end
+
+            # **Start underground mining if investment made, not yet opened, and depth >= 200**
+            if s.investment_made_underground[i] && !s.underground_mine_opened[i] && s.d_top[i] >= 200
                 push!(available_actions, Action(Int(UNDERGROUND_MINE1) + i - 1))
             end
 
-            # Continue mining if already opened
+            # **Continue mining if already opened**
             if s.surface_mine_opened[i]
                 push!(available_actions, Action(Int(SURFACE_MINE1) + i - 1))
-                # Allow transition to underground mining if depth > 200 and investment made
-                if s.d_top[i] > 200 && s.investment_made_underground[i]
+
+                # **Transition to underground mining if depth >= 200 and investment made**
+                if s.d_top[i] >= 200 && s.investment_made_underground[i]
                     push!(available_actions, Action(Int(UNDERGROUND_MINE1) + i - 1))
                 end
-            elseif s.underground_mine_opened[i]
+            end
+
+            if s.underground_mine_opened[i] && s.d_top[i] >= 200
                 push!(available_actions, Action(Int(UNDERGROUND_MINE1) + i - 1))
             end
 
-            # Phase 4: Restoration phase
+            # **Phase 4: Restoration phase**
             if (s.surface_mine_opened[i] || s.underground_mine_opened[i]) && s.volume[i] <= 0
                 # Allow restoration if volume is depleted
                 push!(available_actions, Action(Int(RESTORE1) + i - 1))
@@ -240,6 +258,7 @@ function filtered_actions(p::SusMinExPOMDP, s::State)
 
     return available_actions
 end
+
 
 # Returns a list of all possible actions.
 function POMDPs.actions(p::SusMinExPOMDP, s::State)
@@ -263,7 +282,8 @@ function POMDPs.initialstate(p::SusMinExPOMDP)
         investment_made_surface = [false for _ in 1:p.num_targets],
         investment_made_underground = [false for _ in 1:p.num_targets],
         explored = [false for _ in 1:p.num_targets],
-        ore_price_per_ton = p.initial_ore_price_per_ton  # Initialize with a parameter from the model
+        ore_price_per_ton = p.initial_ore_price_per_ton,  
+        restored = [false for _ in 1:p.num_targets]       
     )
 
     s1 = State(
@@ -278,7 +298,8 @@ function POMDPs.initialstate(p::SusMinExPOMDP)
         investment_made_surface = [false for _ in 1:p.num_targets],
         investment_made_underground = [false for _ in 1:p.num_targets],
         explored = [false for _ in 1:p.num_targets],
-        ore_price_per_ton = p.initial_ore_price_per_ton  # Initialize with a parameter from the model
+        ore_price_per_ton = p.initial_ore_price_per_ton,  # Initialize with a parameter from the model
+        restored = [false for _ in 1:p.num_targets]       # Initialize restored status
     )
 
     return SparseCat([s0, s1], [0.5, 0.5])
@@ -302,6 +323,12 @@ end
 
 function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
     sp = deepcopy(s)  # Create a copy of the current state to update
+
+    # Enforce action validity
+    valid_actions = actions(p, s)
+    if a ∉ valid_actions
+        a = NoAction
+    end
 
     # Handle actions
     if a in [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
@@ -331,7 +358,7 @@ function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
         sp.investment_made_surface[site_index] = false
         sp.investment_made_underground[site_index] = false
         sp.time_operated[site_index] = 0
-        # If you have a 'restored' field, set it to true here
+        sp.restored[site_index] = true                      # Mark the site as restored
     end
 
     # Update time operated for open mines
@@ -358,7 +385,15 @@ function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
     ε = randn(p.rng)  # Standard normal random variable
 
     sp.ore_price_per_ton = s.ore_price_per_ton * exp((μ - 0.5 * σ^2) * Δt + σ * sqrt(Δt) * ε)
-
+    # 𝑑𝑃𝑡 = 𝜇𝑃𝑡 𝑑𝑡 + 𝜎𝑃𝑡 𝑑𝑊𝑡
+    # Where:
+    # 𝑃: Price at time 𝑡
+    # 𝜇: Expected growth rate
+    # 𝜎: Volatility
+    # 𝑑𝑊𝑡: Wiener process (random normal variable)
+    # We can discretize this to simulate annual changes:
+    # 𝑃𝑡+1 = 𝑃𝑡×𝑒(𝜇−1/2𝜎^2)^Δ𝑡+𝜎sqr(Δ𝑡𝜖)
+    # Where 𝜖 is a standard normal random variable.
     return Deterministic(sp)
 end
 

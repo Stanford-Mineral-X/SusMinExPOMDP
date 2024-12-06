@@ -102,6 +102,34 @@ function plot_results(pomdp::SusMinExPOMDP, df::NamedTuple; T=30)
 end
 
 
+function calculate_incremental_cash_flow(p::SusMinExPOMDP, history)
+    cash_flows = []
+    for step in history
+        s = step.s
+        a = step.a
+        r = reward(p, s, a)
+        push!(cash_flows, r)
+    end
+    return cash_flows
+end
+
+function plot_incremental_cash_flow(cash_flows; T=nothing)
+    if T == nothing
+        T = length(cash_flows)
+    end
+    time_steps = 1:T
+    p_cash_flow = bar(
+        time_steps, cash_flows,
+        title="Cash Flow Over Time",
+        xlabel="Time Step",
+        ylabel="\$ Value (in Millions)",
+        legend=false,
+        color=:blue,
+        alpha=0.7,
+        label=""
+    )
+    return p_cash_flow
+end
 
 
 # function plot_results(pomdp::SusMinExPOMDP, df::NamedTuple; T=30)
