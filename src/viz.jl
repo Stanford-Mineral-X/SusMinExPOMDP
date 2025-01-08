@@ -1,54 +1,105 @@
 function parser_hist(pomdp, hist)
     explore_actions = []
     explore_times = []
+    invest_surf_actions = []
+    invest_surf_times = []
+    invest_undr_actions = []
+    invest_undr_times = []
     surfmine_actions = []
     surfmine_times = []
     undrmine_actions = []
     undrmine_times = []
-    operate_actions = []
-    operate_times = []
     restore_actions = []
     restore_times = []
-    donothing_actions = []
-    donothing_times = []
-
-    # r1 = []
-    # r2_domestic = []
-    # r2_imported = []
-    # r3 = []
-    # r4 = []
-    # r5 = []
-    rewards = []
+    noaction_actions = []
+    noaction_times = []
+    
+    # State tracking
+    mine_active = []
+    mine_active_times = []
+    mine_inactive = []
+    mine_inactive_times = []
+    
+    # Rewards tracking
+    r1 = []
+    r2 = []
+    r3 = []
+    r4 = []
+    r5 = []
+    
+    # Define explicit lists of actions for clarity
+    explore_range = [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
+    invest_surf_range = [INVEST_SURFACE1, INVEST_SURFACE2, INVEST_SURFACE3, INVEST_SURFACE4, INVEST_SURFACE5]
+    invest_undr_range = [INVEST_UNDERGROUND1, INVEST_UNDERGROUND2, INVEST_UNDERGROUND3, INVEST_UNDERGROUND4, INVEST_UNDERGROUND5]
+    surfmine_range = [SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5]
+    undrmine_range = [UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5]
+    restore_range = [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
     
     for (_, step) in enumerate(hist)
         a = step.a
         s = step.s
-        println(a)
-        dnum = Int(a) - Int(EXPLORE1) + 1
+        t = step.t
         
-        if a ∈ [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
-            push!(explore_actions, dnum)
-            push!(explore_times, step.t)
-        elseif a ∈ [SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5]
-            push!(surfmine_actions, dnum)
-            push!(surfmine_times, step.t)
-        elseif a ∈ [UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5]
-            push!(undrmine_actions, dnum)
-            push!(undrmine_times, step.t)
-        elseif a ∈ [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
-            push!(restore_actions, dnum)
-            push!(restore_times, step.t)
-        else
-            push!(donothing_actions, dnum)
-            push!(donothing_times, step.t)
+        # Track actions
+        if a in explore_range
+            target = Int(a) - Int(EXPLORE1) + 1
+            push!(explore_actions, target)
+            push!(explore_times, t)
+        elseif a in invest_surf_range
+            target = Int(a) - Int(INVEST_SURFACE1) + 1
+            push!(invest_surf_actions, target)
+            push!(invest_surf_times, t)
+        elseif a in invest_undr_range
+            target = Int(a) - Int(INVEST_UNDERGROUND1) + 1
+            push!(invest_undr_actions, target)
+            push!(invest_undr_times, t)
+        elseif a in surfmine_range
+            target = Int(a) - Int(SURFACE_MINE1) + 1
+            push!(surfmine_actions, target)
+            push!(surfmine_times, t)
+        elseif a in undrmine_range
+            target = Int(a) - Int(UNDERGROUND_MINE1) + 1
+            push!(undrmine_actions, target)
+            push!(undrmine_times, t)
+        elseif a in restore_range
+            target = Int(a) - Int(RESTORE1) + 1
+            push!(restore_actions, target)
+            push!(restore_times, t)
+        elseif a == NoAction
+            push!(noaction_actions, 0)
+            push!(noaction_times, t)
         end
 
-        return (
-            a_explore=explore_actions, t_explore=explore_times, 
-            a_surfmine=surfmine_actions, t_surfmine=surfmine_times, 
-            a_undrmine=undrmine_actions, t_undrmine=undrmine_times,
-            a_restore=restore_actions, t_restore=restore_times)
+        # Track mine states
+        for i in 1:pomdp.num_targets
+            if s.m[i]
+                push!(mine_active, i)
+                push!(mine_active_times, t)
+            else
+                push!(mine_inactive, i)
+                push!(mine_inactive_times, t)
+            end
+        end
+
+        # Track rewards
+        push!(r1, compute_r1(pomdp, s, a))
+        push!(r2, compute_r2(pomdp, s, a))
+        push!(r3, compute_r3(pomdp, s, a))
+        push!(r4, compute_r4(pomdp, s, a))
+        push!(r5, compute_r5(pomdp, s, a))
     end
+
+    return (
+        a_explore=explore_actions, t_explore=explore_times,
+        a_invest_surf=invest_surf_actions, t_invest_surf=invest_surf_times,
+        a_invest_undr=invest_undr_actions, t_invest_undr=invest_undr_times,
+        a_surfmine=surfmine_actions, t_surfmine=surfmine_times, 
+        a_undrmine=undrmine_actions, t_undrmine=undrmine_times,
+        a_restore=restore_actions, t_restore=restore_times,
+        a_noaction=noaction_actions, t_noaction=noaction_times,
+        mine_active=mine_active, t_mine_active=mine_active_times,
+        mine_inactive=mine_inactive, t_mine_inactive=mine_inactive_times,
+        r1=r1, r2=r2, r3=r3, r4=r4, r5=r5)
 end
 
 
@@ -56,48 +107,97 @@ using Plots
 using Measures  # Import Measures to use units like mm
 
 function plot_results(pomdp::SusMinExPOMDP, df::NamedTuple; T=30)
-    # Number of targets
-    num_targets = pomdp.num_targets
+    cols = theme_palette(:auto)
+    
+    # Plot size and margins
+    plot_width = 1000
+    plot_height = 600
+    left_margin = 5mm
+    bottom_margin = 5mm
 
-    # Define custom X-axis ticks and labels
-    xticks_spacing = 1  # Adjust as needed
-    xticks_positions = collect(1:xticks_spacing:T)
-    xticks_labels = string.(xticks_positions)
-
-    # Set the size of the plot
-    plot_width = 1000  # Adjust as needed
-    plot_height = 600  # Adjust as needed
-
-    # Increase margins 
-    left_margin = 5mm       
-    bottom_margin = 5mm  
-
-    p0 = scatter(df.t_explore, df.a_explore,
-                 label="EXPLORE", markersize=10, color=:blue,
-                 ylim=(0.5, num_targets + 0.5),
-                 xlim=(0.5, T + 0.5),
-                 xlabel="Time",
-                 ylabel="Targets",
-                 xticks=(xticks_positions, xticks_labels),
-                 size=(plot_width, plot_height),
-                 left_margin=left_margin,
-                 bottom_margin=bottom_margin)
-    scatter!(df.t_invest_surf, df.a_invest_surf,
-             label="INVEST_SURFACE", markersize=10, color=:cyan)
-    scatter!(df.t_invest_undr, df.a_invest_undr,
-             label="INVEST_UG", markersize=10, color=:purple)
-    scatter!(df.t_surfmine, df.a_surfmine,
-             label="SURFACE MINE", markersize=10, color=:orange)
-    scatter!(df.t_undrmine, df.a_undrmine,
-             label="UG MINE", markersize=10, color=:green)
-    scatter!(df.t_restore, df.a_restore,
-             label="RESTORE", markersize=10, color=:brown)
-    plot!(legend=:outertopright,
-          title="Actions Over Time",
-          grid=true,
-          tickfont=font(10),
-          yguidefont=font(12),
-          yguideposition=0.5)
+    # Plot 1: Actions and States vs Time
+    p0 = scatter(
+        df.t_mine_active, df.mine_active,
+        label="MINE ACTIVE", 
+        markersize=10,
+        markerstrokewidth=1,
+        markerstrokecolor=:black,
+        markercolor=cols[1],
+        markershape=:circle,
+        xticks=0:1:T, 
+        yticks=(1:pomdp.num_targets, ["Site $i" for i in 1:pomdp.num_targets]),
+        ylims=(0.5, pomdp.num_targets + 0.5), 
+        ylabel="Deposit Site", 
+        xlabel="Time", 
+        title="Actions and Mine States Over Time",
+        size=(plot_width, plot_height),
+        left_margin=left_margin,
+        bottom_margin=bottom_margin,
+        legend=:outertopright
+    );
+    
+    # Mine inactive indicators
+    scatter!(
+        df.t_mine_inactive, df.mine_inactive,
+        label="MINE INACTIVE", 
+        markersize=10,
+        markerstrokewidth=1,
+        markerstrokecolor=:lightgrey,
+        markercolor=RGBA(1,1,1,0),
+        markershape=:circle,
+        linestyle=:dash
+    );
+    
+    # Actions
+    scatter!(df.t_explore, df.a_explore, 
+        label="EXPLORE", 
+        markersize=8,
+        markershape=:star5,
+        markercolor=cols[2]
+    );
+    
+    scatter!(df.t_invest_surf, df.a_invest_surf, 
+        label="INVEST SURFACE", 
+        markersize=8,
+        markershape=:diamond,
+        markercolor=cols[3]
+    );
+    
+    scatter!(df.t_invest_undr, df.a_invest_undr, 
+        label="INVEST UG", 
+        markersize=8,
+        markershape=:diamond,
+        markercolor=cols[4]
+    );
+    
+    scatter!(df.t_surfmine, df.a_surfmine, 
+        label="SURFACE MINE", 
+        markersize=8,
+        markershape=:square,
+        markercolor=cols[5]
+    );
+    
+    scatter!(df.t_undrmine, df.a_undrmine, 
+        label="UG MINE", 
+        markersize=8,
+        markershape=:square,
+        markercolor=cols[6]
+    );
+    
+    scatter!(df.t_restore, df.a_restore, 
+        label="RESTORE", 
+        markersize=8,
+        markershape=:utriangle,
+        markercolor=cols[7]
+    );
+    
+    scatter!(df.t_noaction, df.a_noaction,
+        label="NO ACTION",
+        markersize=8,
+        markershape=:xcross,
+        markercolor=:gray
+    );
+    
     return p0
 end
 
@@ -158,6 +258,12 @@ function parse_hist(pomdp::SusMinExPOMDP, rhist)
     restore_times = []
     noaction_actions = []
     noaction_times = []
+    
+    # State tracking
+    mine_active = []
+    mine_active_times = []
+    mine_inactive = []
+    mine_inactive_times = []
 
     # Define explicit lists of actions for clarity
     explore_range = [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
@@ -170,8 +276,9 @@ function parse_hist(pomdp::SusMinExPOMDP, rhist)
     # Loop through each step in the history
     for (t, step) in enumerate(rhist)
         a = step.a
+        s = step.s
 
-        # Determine the target number for the action
+        # Track actions
         if a in explore_range
             target = Int(a) - Int(EXPLORE1) + 1
             push!(explore_actions, target)
@@ -197,8 +304,19 @@ function parse_hist(pomdp::SusMinExPOMDP, rhist)
             push!(restore_actions, target)
             push!(restore_times, t)
         elseif a == NoAction
-            push!(noaction_actions, 0)  # Assign a specific value for NoAction if needed
+            push!(noaction_actions, 0)
             push!(noaction_times, t)
+        end
+
+        # Track mine states
+        for i in 1:pomdp.num_targets
+            if s.surface_mine_opened[i] || s.underground_mine_opened[i]
+                push!(mine_active, i)
+                push!(mine_active_times, t)
+            else
+                push!(mine_inactive, i)
+                push!(mine_inactive_times, t)
+            end
         end
     end
 
@@ -209,7 +327,9 @@ function parse_hist(pomdp::SusMinExPOMDP, rhist)
         t_surfmine=surfmine_times, a_surfmine=surfmine_actions,
         t_undrmine=undrmine_times, a_undrmine=undrmine_actions,
         t_restore=restore_times, a_restore=restore_actions,
-        t_noaction=noaction_times, a_noaction=noaction_actions
+        t_noaction=noaction_times, a_noaction=noaction_actions,
+        t_mine_active=mine_active_times, mine_active=mine_active,
+        t_mine_inactive=mine_inactive_times, mine_inactive=mine_inactive
     )
 end
 
