@@ -125,9 +125,9 @@ end
     time_operated_discretization = 1:T                                           # In years
     
     # Transition parameters
-    rng = MersenneTwister(2023)                                    # Random number generator seed
+    rng = MersenneTwister(2023)                                # Random number generator seed
     Δgrade = 0.02                                              # Change in grade per time step
-    Δvolume = 1000000                                           # Change in volume per time step
+    Δvolume = 1000000                                          # Change in volume per time step
     Δd_top = 5                                                 # Change in distance from the top
     Δsustainability_score = -0.5                               # Change in sustainability score
     
