@@ -14,17 +14,17 @@ include("../src/viz.jl")
 save_dir = joinpath(@__DIR__, "..", "images")
 
 # Set a random number generator
-rng = MersenneTwister(2024)
+rng = MersenneTwister()
 
 # Define your POMDP model
 pomdp = SusMinExPOMDP()
 
-p0 = initialstate(pomdp)
-s0 = rand(rng, p0)
+p0 = initialstate(pomdp)  # Get the initial state distribution
+s0 = rand(p0)  # Sample the initial state from the distribution
 initial_belief = p0
 
 # Define policies
-random_policy = RandPolicy(pomdp, s0)
+random_policy = RandPolicy(pomdp)
 
 # Define a belief updater
 num_particles = 100
@@ -58,8 +58,8 @@ for target in 1:pomdp.num_targets
     println("    d_top: $(initial_state.d_top[target])")
     println("    d_bottom: $(initial_state.d_bottom[target])")
     println("    Sustainability Score: $(initial_state.sustainability_score[target])")
-    println("    Surface Mine Opened: $(initial_state.surface_mine_opened[target])")
-    println("    Underground Mine Opened: $(initial_state.underground_mine_opened[target])")
+    println("    Surface Mine Active: $(initial_state.surface_mine_active[target])")
+    println("    Underground Mine Active: $(initial_state.underground_mine_active[target])")
     println("    Time Operated: $(initial_state.time_operated[target])")
     println("    Investment Made Surface: $(initial_state.investment_made_surface[target])")
     println("    Investment Made Underground: $(initial_state.investment_made_underground[target])")
@@ -91,13 +91,13 @@ p_cash_flow = plot_incremental_cash_flow(incremental_cash_flows; T=max_steps)
 # savefig(p_ore_price, joinpath(save_dir, "p_ore_price.png"))
 
 # Display the plot
-# display(p_cash_flow)
-# display(p_actions)
-# display(p_ore_price)
+display(p_cash_flow)
+display(p_actions)
+display(p_ore_price)
 
 # Optionally, combine the plots
-p_combined = plot(p_actions, p_ore_price, layout=(2, 1))
-display(p_combined)
+# p_combined = plot(p_actions, p_ore_price, layout=(2, 1))
+# display(p_combined)
 
 
 random_hist[2].s 

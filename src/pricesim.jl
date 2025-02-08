@@ -1,3 +1,10 @@
+## Price Simulation with Dynamic Parameters
+# Author: Jonas Kloeckner, jkloeckn@stanford.edu
+#
+# This script simulates future price trajectories for a commodity using a Geometric Brownian Motion (GBM) model. 
+# The simulation includes dynamic updates to the GBM parameters based on observed prices each year. 
+# The script also visualizes the true price trajectory and multiple realizations for each year.
+
 ## Importing Required Packages
 using Random               # MersenneTwister and random number generation
 using Distributions        # Gaussian distributions (randn usage)
@@ -89,7 +96,7 @@ function simulate_dynamic_price_environment(
         log_returns = calculate_log_returns(historical_prices)
         μ, σ = estimate_gbm_parameters(log_returns)
         
-        # 🛠️ Debug Log
+        # Debug Log
         println("Year $(t): Observed Price = $(round(current_price * 1e6, digits=2)), μ = $(round(μ, digits=5)), σ = $(round(σ, digits=5))")
 
         # Step 5: Generate realizations for the current year
@@ -102,6 +109,7 @@ end
 
 
 ## Plot Price Simulations
+# Plot the true price trajectory and realizations at selected time steps
 function plot_price_simulations(true_price::Vector{Float64}, realizations_dict::Dict{Int,Vector{Vector{Float64}}}, 
                                 time_steps::Vector{Int}, horizon::Int; scale_factor::Float64=1.0)
     # true_price: True price trajectory
@@ -183,8 +191,8 @@ function estimate_gbm_parameters(log_returns::Vector{Float64})
     σ = sqrt(variance_return)
     
     # println("Estimated Parameters:")
-    # println("  Mean Growth Rate (μ): ", μ)
-    # println("  Volatility (σ): ", σ)
+    # println("Mean Growth Rate (μ): ", μ)
+    # println("Volatility (σ): ", σ)
     
     return μ, σ
 end
