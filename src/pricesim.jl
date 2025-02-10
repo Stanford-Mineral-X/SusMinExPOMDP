@@ -1,302 +1,242 @@
 ## Price Simulation with Dynamic Parameters
 # Author: Jonas Kloeckner, jkloeckn@stanford.edu
 #
-# This script simulates future price trajectories for a commodity using a Geometric Brownian Motion (GBM) model. 
-# The simulation includes dynamic updates to the GBM parameters based on observed prices each year. 
-# The script also visualizes the true price trajectory and multiple realizations for each year.
+# This script simulates future price trajectories for a commodity using a Geometric Brownian Motion (GBM) model.
+# The simulation includes dynamic updates to the GBM parameters based on observed prices each year.
+# It then visualizes:
+#   - The historical prices (blue),
+#   - The synthetic “true” price trajectory (red) – drawn only up to the current simulation time,
+#   - And forecast realizations (gray) extending into the future.
 
-## Importing Required Packages
-using Random               # MersenneTwister and random number generation
-using Distributions        # Gaussian distributions (randn usage)
-using DataStructures       # Dict to store realizations efficiently
-using Plots                # Plotting
-using StatsBase            # Sampling
-using CSV                  # Reading CSV files
-using DataFrames           # DataFrames for data manipulation
-using Statistics           # Mean and standard deviation
-using Dates                # Date parsing and year extraction
+##########################
+# Importing Required Packages
+##########################
+using Random               # For random number generation
+using Distributions        # For Gaussian distributions
+using DataStructures       # To store realizations efficiently
+using Plots                # For plotting
+using StatsBase            # For sampling
+using CSV                  # For reading CSV files
+using DataFrames           # For data manipulation
+using Statistics           # For mean and standard deviation
+using Dates                # For date parsing and extraction
 
+##########################
+# Simulation Functions
+##########################
 
-## Simulate the True Price
-# Generate the single "true" price trajectory over T years
+## (For reference) Simulate the True Price over T years.
 function simulate_true_price(T::Int, P0::Float64, μ::Float64, σ::Float64, rng::AbstractRNG)
-    # T: Total number of years (e.g., 30).
-    # P0: Initial price at year 0.
-    # μ: Mean growth rate.
-    # σ: Volatility.
-    # rng: Random number generator.
- 
     Δt = 1.0
     prices = Float64[]
     current_price = P0
-
     for t in 1:T
         ε = randn(rng)
         current_price *= exp((μ - 0.5 * σ^2) * Δt + σ * sqrt(Δt) * ε)
         push!(prices, current_price)
     end
-
-    println("True Prices Array: ", prices)  # Debug print
+    println("True Prices Array: ", prices)
     return prices
 end
 
-## Generate Price Realizations
-# Generates multiple GBM-based forecasts for the next 'horizon' years
+## Generate Price Realizations (forecast paths for a given horizon)
 function generate_price_realizations(Pt::Float64, horizon::Int, num_realizations::Int, μ::Float64, σ::Float64, rng::AbstractRNG)
-    # Pt: Observed price at the current time step.
-    # horizon: Forecast length (e.g., 5 years).
-    # num_realizations: Number of realizations to simulate.
-    # μ and σ: GBM parameters.
-    # rng: Random number generator.
-
     Δt = 1.0
     realizations = []
-
     for _ in 1:num_realizations
         price = Pt
-        future_prices = Float64[]  # Store the future prices
-
+        future_prices = Float64[]
         for _ in 1:horizon
             ε = randn(rng)
             price *= exp((μ - 0.5 * σ^2) * Δt + σ * sqrt(Δt) * ε)
             push!(future_prices, price)
         end
-
-        # Add the full realization, including the present value as the starting point
+        # Each realization starts at the current price Pt.
         push!(realizations, vcat(Pt, future_prices))
     end
-
-    return realizations  # Realizations include the present price and extend fully for the horizon
+    return realizations
 end
 
-## Yearly Agent Simulation with Parameter Updates
-# A high-level function ties everything together
-function simulate_dynamic_price_environment(
-    T::Int, horizon::Int, num_realizations::Int, historical_prices::Vector{Float64}, rng::AbstractRNG)
-    # Step 1: Initialize historical dataset and GBM parameters
+## Yearly Dynamic Simulation with Parameter Updates
+function simulate_dynamic_price_environment(T::Int, horizon::Int, num_realizations::Int, historical_prices::Vector{Float64}, rng::AbstractRNG)
+    # Compute initial GBM parameters from historical data (in dollars).
     log_returns = calculate_log_returns(historical_prices)
     μ, σ = estimate_gbm_parameters(log_returns)
-    P0 = historical_prices[end] / 1e6  # Convert to Millions
-    
-    true_price = Float64[]  # Store the simulated true price
+    # Use the last historical price as the starting point (in dollars).
+    P0 = historical_prices[end]
+    true_price = Float64[]  # To store simulated true prices (in dollars)
     realizations_dict = Dict{Int, Vector{Vector{Float64}}}()
     
-    current_price = P0  # Start simulation from the last observed price
-    
+    current_price = P0
     for t in 1:T
-        # Step 2: Simulate true price for current year
+        # Simulate the true price for the current year.
         ε = randn(rng)
         current_price *= exp((μ - 0.5 * σ^2) + σ * ε)
         push!(true_price, current_price)
         
-        # Step 3: Add observed price to historical dataset
-        push!(historical_prices, current_price * 1e6)  # Convert back to original units for consistency
+        # Append the new observed price to the historical series.
+        push!(historical_prices, current_price)
         
-        # Step 4: Recalculate log returns and re-estimate GBM parameters
+        # Update GBM parameters based on the updated historical data.
         log_returns = calculate_log_returns(historical_prices)
         μ, σ = estimate_gbm_parameters(log_returns)
         
-        # Debug Log
-        println("Year $(t): Observed Price = $(round(current_price * 1e6, digits=2)), μ = $(round(μ, digits=5)), σ = $(round(σ, digits=5))")
-
-        # Step 5: Generate realizations for the current year
+        println("Year $(t): Observed Price = $(round(current_price, digits=2)), μ = $(round(μ, digits=5)), σ = $(round(σ, digits=5))")
+        
+        # Generate future price realizations for the current simulation year.
         realizations_dict[t] = generate_price_realizations(current_price, horizon, num_realizations, μ, σ, rng)
     end
-    
     return true_price, realizations_dict
 end
 
-
+##########################
+# Plotting Function
+##########################
 
 ## Plot Price Simulations
-# Plot the true price trajectory and realizations at selected time steps
-function plot_price_simulations(true_price::Vector{Float64}, realizations_dict::Dict{Int,Vector{Vector{Float64}}}, 
-                                time_steps::Vector{Int}, horizon::Int; scale_factor::Float64=1.0)
-    # true_price: True price trajectory
-    # realizations_dict: Realizations dictionary
-    # time_steps: Selected time steps to visualize realizations
-    # horizon: Forecast horizon
-    # scale_factor: Scaling factor for price (1.0 for millions, 1000.0 for thousands)
-
-    # Initialize plot
-    p = plot(title="True Price and Realizations", xlabel="Time Step", ylabel="Price (Thousands)",
-             legend=:topright, size=(800, 600))
-
-    # Plot true price only up to the current year
+# - historical_years: Vector of years for historical data (e.g. 1990, 1991, …, 2024)
+# - historical_curve: Historical prices (in dollars)
+# - true_price: Simulated true price values (one per simulation year; in dollars)
+# - realizations_dict: For each simulation year t, a collection of forecast paths (each in dollars)
+# - time_steps: The simulation time steps to show (e.g., [t] for the current frame)
+# - horizon: Forecast horizon (years)
+#
+# In each frame, the red curve is drawn from the last historical point to true_price[1:t],
+# and then forecast (gray) lines extend from that point.
+function plot_price_simulations(historical_years::Vector{Int}, historical_curve::Vector{Float64},
+                                true_price::Vector{Float64}, realizations_dict::Dict{Int,Vector{Vector{Float64}}},
+                                time_steps::Vector{Int}, horizon::Int)
+    last_year = historical_years[end]
+    
+    p = plot(title="Price Simulation", xlabel="Year", ylabel="Price (Dollars)", legend=:topright, size=(800,600))
+    # Plot historical data in blue.
+    plot!(p, historical_years, historical_curve, label="Historical Prices", linewidth=2, color=:blue)
+    
+    # For each simulation time step (typically one value per frame).
     for t in time_steps
         if t <= length(true_price)
-            plot!(1:t, true_price[1:t] .* scale_factor, label="True Price (up to year $(t))", linewidth=2, color=:red)
+            # Build the red curve: starting at the last historical price and then the simulated values up to t.
+            red_years = (last_year):(last_year + t)
+            red_values = vcat(historical_curve[end], true_price[1:t])
+            plot!(p, red_years, red_values, label="True Price (up to year $(last_year+t))", linewidth=2, color=:red)
         end
-    end
-
-    # Plot realizations for selected time steps
-    for t in time_steps
+        # Plot forecast realizations (gray) for the current simulation step.
         if haskey(realizations_dict, t)
-            realizations = realizations_dict[t]
-            for realization in realizations
-                steps = t:min(t + length(realization) - 1, length(true_price) + horizon)
-                if length(steps) == length(realization)
-                    plot!(steps, realization .* scale_factor, label=false, color=:gray, alpha=0.3)
-                end
+            for realization in realizations_dict[t]
+                # Each forecast realization begins at year (last_year + t)
+                forecast_years = (last_year + t):(last_year + t + length(realization) - 1)
+                plot!(p, forecast_years, realization, label="", color=:gray, alpha=0.3)
             end
         end
     end
-
+    # Add a dummy series so that the legend shows the gray curves represent n realizations.
+    plot!(p, [NaN, NaN], [NaN, NaN], label="$(num_realizations) realizations", color=:gray)
     return p
 end
 
-
+##########################
+# Data Loading and Helper Functions
+##########################
 
 ## Load historical data from CSV
-# Load historical copper prices from a CSV file and return the annual prices
+# Returns two vectors: years (Int) and annual prices (Float64, in dollars)
 function load_historical_data(filepath::String)
     df = CSV.read(filepath, DataFrame)
-    
-    # Parse observation_date into Date format
     df[!, :observation_date] = Date.(df.observation_date)
-    
-    # Ensure prices are Float64
     df[!, :PCOPPUSDQ] = Float64.(df.PCOPPUSDQ)
-    
-    # Extract year from observation_date and add as a new column
     df[!, :year] = year.(df.observation_date)
-    
-    # Aggregate to annual prices (end-of-year values)
-    annual_df = combine(groupby(df, :year), 
-                        :PCOPPUSDQ => last => :annual_price)
-    
-    println("Annual Prices Extracted: ", annual_df)
-    return annual_df.annual_price
+    annual_df = combine(groupby(df, :year), :PCOPPUSDQ => last => :annual_price)
+    println("Annual Prices Extracted:")
+    println(annual_df)
+    years = annual_df.year
+    prices = annual_df.annual_price
+    return years, prices
 end
 
-
-## Log returns calculation
-# Calculate log returns from annual prices
+## Calculate log returns from annual prices.
 function calculate_log_returns(prices::Vector{Float64})
     log_returns = Float64[]
-    for i in 1:(length(prices) - 1)
+    for i in 1:(length(prices)-1)
         push!(log_returns, log(prices[i+1] / prices[i]))
     end
     return log_returns
 end
 
-
-## Estimate μ and σ
-# Estimate the GBM parameters (growth rate μ and volatility σ) from the log returns of historical prices
+## Estimate GBM parameters (μ and σ) from log returns.
 function estimate_gbm_parameters(log_returns::Vector{Float64})
     mean_return = mean(log_returns)
     variance_return = var(log_returns)
-    
     μ = mean_return + 0.5 * variance_return
     σ = sqrt(variance_return)
-    
-    # println("Estimated Parameters:")
-    # println("Mean Growth Rate (μ): ", μ)
-    # println("Volatility (σ): ", σ)
-    
     return μ, σ
 end
 
-
-## Main pipeline 
-# Learn from data and simulate future price 
+## Main Pipeline
 function run_price_simulation_with_historical_data(filepath::String, T::Int, horizon::Int, num_realizations::Int, rng::AbstractRNG)
-    # Step 1: Load historical data
-    annual_prices = load_historical_data(filepath)
-    
-    # Step 2: Calculate log returns
-    log_returns = calculate_log_returns(annual_prices)
-    
-    # Step 3: Estimate μ and σ
-    μ, σ = estimate_gbm_parameters(log_returns)
-    
-    # Step 4: Initialize P0 with the last historical price
-    P0 = annual_prices[end] / 1e6  # Convert to Millions if needed
-    
-    # Step 5: Simulate price environment
-    true_price, realizations_dict = simulate_price_environment(T, horizon, num_realizations, P0, μ, σ, rng)
-    
-    return true_price, realizations_dict
+    historical_years, annual_prices = load_historical_data(filepath)
+    true_price, realizations_dict = simulate_dynamic_price_environment(T, horizon, num_realizations, annual_prices, rng)
+    return historical_years, annual_prices, true_price, realizations_dict
 end
 
+##########################
+# Main Execution
+##########################
 
-# Directory for saving images
+# Define directories (adjust these paths as needed)
 save_dir = joinpath(@__DIR__, "..", "images", "prices")
-
-# Directory with real historical data of copper prices
 filepath = joinpath(@__DIR__, "..", "report", "PCOPPUSDQ.csv")
 
-
-########### Test with learned parameters ###########
 # Parameters
-T = 30
-horizon = 5
+T = 30             # Number of simulation years
+horizon = 5        # Forecast horizon (years)
 num_realizations = 100
-rng = MersenneTwister()
+rng = MersenneTwister(12345678)
 
-# Load historical data
-historical_prices = load_historical_data(filepath)
+# Load historical data.
+historical_years, historical_curve = load_historical_data(filepath)  # For example, years 1990 to 2024.
+historical_prices = copy(historical_curve)  # This copy will be updated during simulation.
 
-# Run dynamic simulation with yearly updates
+# Run dynamic simulation (all values in dollars).
 true_price, realizations_dict = simulate_dynamic_price_environment(T, horizon, num_realizations, historical_prices, rng)
 
-# Plot and save
-save_dir = joinpath(@__DIR__, "..", "images", "prices")
+# Set y-axis limits.
+y_min = minimum(historical_curve) * 0.9
+y_max = maximum(true_price) * 1.2
 
-# Determine the axis limits
-x_min = 1
-x_max = T + horizon  # Extend the x-axis to include the forecast horizon
+# Set x-axis limits using real years.
+x_min = historical_years[1]
+last_year = historical_years[end]
+x_max = last_year + T + horizon  # Extend far enough to include forecasts.
 
-# Flatten all realizations into a single vector of Float64
-all_realization_prices = vcat([realization for t in 1:T for realization in realizations_dict[t]]...)
-
-# Combine true prices and flattened realization prices
-all_prices = vcat(true_price, all_realization_prices)
-
-# Calculate global y-axis limits
-y_min = minimum(all_prices) * 0.9  # Slight buffer below the minimum
-y_max = maximum(all_prices) * 1.1  # Slight buffer above the maximum
-
-# Generate and save static plots for each year
-for year in 1:T  # Loop only up to T
-    # Generate the plot for the selected year
-    selected_time_steps = [year]  # Select only the current year
-    p = plot_price_simulations(true_price, realizations_dict, selected_time_steps, horizon; scale_factor=1000.0)
-
-    # Apply fixed axis limits
+# Generate and save static plots for each simulation year.
+for sim_year in 1:T
+    selected_time_steps = [sim_year]  # Plot only up to the current simulation year.
+    p = plot_price_simulations(historical_years, historical_curve, true_price, realizations_dict, selected_time_steps, horizon)
     xlims!(p, x_min, x_max)
-    ylims!(p, (y_min * 1000.0, y_max * 1000.0))  # Apply global y-axis limits scaled by 1000
-
-    # Define the file name dynamically
-    file_name = joinpath(save_dir, "price_sim_year_$(year).png")
-
-    # Save the plot
+    ylims!(p, (y_min, y_max))
+    file_name = joinpath(save_dir, "price_sim_year_$(sim_year).png")
     savefig(p, file_name)
-    println("Saved plot for year $(year) to $(file_name)")
+    println("Saved plot for simulation year $(sim_year) to $(file_name)")
 end
 
-
-# Create an animation object
-anim = Plots.Animation()
-
-# Generate frames and add them to the animation
-for year in 1:T
-    selected_time_steps = [year]  # Select only the current year
-    p = plot_price_simulations(true_price, realizations_dict, selected_time_steps, horizon; scale_factor=1000.0)
-
-    # Apply fixed axis limits
+# Create an animation from the frames.
+anim = Animation()
+for sim_year in 1:T
+    selected_time_steps = [sim_year]
+    p = plot_price_simulations(historical_years, historical_curve, true_price, realizations_dict, selected_time_steps, horizon)
     xlims!(p, x_min, x_max)
-    ylims!(p, (y_min * 1000.0, y_max * 1000.0))  # Apply global y-axis limits scaled by 1000
-
-    # Add the current plot as a frame to the animation
+    ylims!(p, (y_min, y_max))
     frame(anim, p)
 end
 
-# Save the animation as a GIF
 gif_path = joinpath(save_dir, "price_simulation.gif")
-Plots.gif(anim, gif_path, fps=2)  # Adjust fps (frames per second) as needed
-
+gif(anim, gif_path, fps=2)
 println("Saved GIF at $(gif_path)")
+
+
+
+
+
 
 
 
