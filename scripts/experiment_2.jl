@@ -37,10 +37,12 @@ b0 = ParticleCollection(support(initial_belief))
 # Maximum steps
 max_steps = 30
 
+
+
 # Simulate with random policy using stepthrough
 @time begin
     random_hist = []
-    sim_iterator = stepthrough(pomdp, random_policy, belief_updater, b0, s0; rng=rng, max_steps=max_steps)
+    sim_iterator = sim_iterator = stepthrough(pomdp, random_policy, belief_updater, b0, s0, max_steps, rng)
     for step in sim_iterator
         push!(random_hist, step)
     end

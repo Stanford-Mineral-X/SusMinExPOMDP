@@ -501,3 +501,19 @@ end
 #belief
 POMDPs.initialize_belief(pomdp::SusMinExPOMDP) = POMDPs.initialstate(pomdp)
 POMDPs.discount(p::SusMinExPOMDP) = p.discount
+
+function stepthrough(pomdp::SusMinExPOMDP, policy, belief_updater, b0, s0, max_steps, rng)
+    hist = []
+    s = s0
+    b = b0
+    for t in 1:max_steps
+        a = action(policy, b, s)        
+        sp = rand(rng, transition(pomdp, s, a))
+        o = rand(rng, observation(pomdp, s, a, sp))
+        r = reward(pomdp, s, a)
+        b = update(belief_updater, b, a, o)
+        push!(hist, (t=t, s=s, a=a, r=r, sp=sp, o=o, b=b))
+        s = sp
+    end
+    return hist
+end
