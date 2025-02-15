@@ -1,27 +1,35 @@
 using Plots
+using Measures
 using POMDPs
-using D3Trees
+using POMDPTools
+using POMDPSimulators
+using Random
 using BasicPOMCP
 using POMDPPolicies
-using POMDPSimulators
 using ParticleFilters
-
 
 include("../src/pomdp.jl")
 include("../src/policies.jl")
 include("../src/viz.jl")
 
-p = SusMinExPOMDP()
-rng = MersenneTwister(2)   # Set a random number generator
+# Set a random number generator
+rng = MersenneTwister()
 
-#policies
-random_policy = RandPolicy(p)
-pomcp_policy = solve(POMCPSolver(), p)
+# Define your POMDP model
+pomdp = SusMinExPOMDP()
 
-#initialize experiment
+# Define policies
+random_policy = RandomPolicy(pomdp)
+pomcp_solver = POMCPSolver(tree_queries=1000)
+pomcp_policy = solve(pomcp_solver, pomdp)
+
+# Define a belief updater
 num_particles = 100
-up = BootstrapFilter(p, num_particles, rng)
-b0 = ParticleCollection(support(initialize_belief(p)))
+belief_updater = BootstrapFilter(pomdp, num_particles, rng)
+
+# Initialize belief
+initial_belief = initialize_belief(pomdp)
+b0 = ParticleCollection(support(initial_belief))
 
 #simulator
 hr = HistoryRecorder(max_steps=30, rng=rng)
