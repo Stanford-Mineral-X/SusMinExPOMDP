@@ -31,42 +31,14 @@ belief_updater = BootstrapFilter(pomdp, num_particles, rng)
 initial_belief = initialize_belief(pomdp)
 b0 = ParticleCollection(support(initial_belief))
 
-# Maximum steps
-max_steps = 30
+#simulator
+hr = HistoryRecorder(max_steps=30, rng=rng)
+@time rhist = simulate(hr, p, random_policy, up, b0)
+@time phist = simulate(hr, p, pomcp_policy, up, b0, rand(b0))
 
-# Simulate with random policy using stepthrough
-@time begin
-    random_hist = []
-    sim_iterator = stepthrough(pomdp, random_policy, belief_updater, b0; rng=rng, max_steps=max_steps)
-    for step in sim_iterator
-        push!(random_hist, step)
-    end
-end
+#visualize the tree
+a, info = action_info(pomcp_policy, initialstate(p), tree_in_info=true)
+# inchrome(D3Tree(info[:tree], init_expand=3))
 
-# Simulate with POMCP policy using stepthrough
-@time begin
-    pomcp_hist = []
-    sim_iterator = stepthrough(pomdp, pomcp_policy, belief_updater, b0; rng=rng, max_steps=max_steps)
-    for step in sim_iterator
-        push!(pomcp_hist, step)
-    end
-end
-
-# Parse and plot results for POMCP policy
-df_pomcp = parse_hist(pomdp, pomcp_hist)
-p_actions = plot_results(pomdp, df_pomcp)
-
-# Extract ore prices over time from POMCP simulation
-ore_prices = [step.s.ore_price_per_ton for step in pomcp_hist]
-T = length(ore_prices)  # Total number of time steps
-
-# Plot ore price over time
-p_ore_price = plot_ore_price(ore_prices; T=T)
-
-# Display the plots
-# display(p_actions)
-# display(p_ore_price)
-
-# Optionally, combine the plots
-p_combined = plot(p_actions, p_ore_price, layout=(2, 1))
-display(p_combined)
+df = parse_hist(phist)
+plt = plot_results(p, df)
