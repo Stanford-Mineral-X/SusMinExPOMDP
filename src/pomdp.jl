@@ -263,7 +263,7 @@ function filtered_actions(p::SusMinExPOMDP, s::State)
         elseif !s.investment_made_surface[i] && s.d_top[i] < 200
             push!(available_actions, Action(Int(INVEST_SURFACE1) + i - 1))
         elseif !s.investment_made_underground[i] && s.d_top[i] >= 200
-            push!(available_actions, Action(Int(INVEST_UNDERGROUND1) + i - 1))
+            push!(available_actions, Action(Int(INVEST_UNDERGROUND1) + i - 1)) #TODO: [Jonas] fix the top_d < bottom_d
         elseif s.volume[i] <= 0
             push!(available_actions, Action(Int(RESTORE1) + i - 1))
         end

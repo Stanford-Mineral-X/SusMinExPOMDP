@@ -5,6 +5,7 @@ using POMDPTools
 using POMDPSimulators
 using Random
 using ParticleFilters
+#TODO: [Mansur] to add POMCPOW policy
 
 include("../src/pomdp.jl")
 include("../src/policies.jl")

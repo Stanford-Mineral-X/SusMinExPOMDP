@@ -9,3 +9,5 @@ function POMDPs.action(policy::RandPolicy, belief, state)
     # Randomly choose an action from the available actions
     return rand(available_actions)
 end
+
+#TODO: [Mansur] to add action function POMCPOW
