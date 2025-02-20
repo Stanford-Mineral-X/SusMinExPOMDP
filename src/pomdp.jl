@@ -1,10 +1,10 @@
 ## 1. Importing Required Packages
 
-using Parameters        # For easy struct initialization with default parameters
-using POMDPs            # POMDPs.jl framework for defining POMDP models
-using POMDPModelTools   # Utility tools for POMDP modeling
-using Random            # Provides random number generation functions
-using Distributions     # For working with probability distributions
+# using Parameters        # For easy struct initialization with default parameters
+# using POMDPs            # POMDPs.jl framework for defining POMDP models
+# using POMDPModelTools   # Utility tools for POMDP modeling
+# using Random            # Provides random number generation functions
+# using Distributions     # For working with probability distributions
 
 
 ## 2. Defining the State Structure
@@ -28,17 +28,6 @@ using Distributions     # For working with probability distributions
     restored::Vector{Bool}                      # Boolean vector to track restoration status
 end
 
-
-
-## 3. Defining Actions Using @enum
-# This enumeration defines different actions that can be taken at each site:
-# - EXPLORE actions (1-5)
-# - INVEST_SURFACE1 actions (6-10)
-# - INVEST_UNDERGROUND1 actions (11-15)
-# - SURFACE_MINE actions (16-20)
-# - UNDERGROUND_MINE actions (21-25)
-# - RESTORE actions (26-30)
-# - NoAction (31)
 
 @enum Action begin
     EXPLORE1 = 1
@@ -64,17 +53,16 @@ end
     NoAction = 21
 end
 
-# Define custom addition for Action type by converting Actions to integers and adding them
-# Base.:+(a::Action, b::Action) = Int(a) + Int(b)
-# Define custom subtraction for Action type by converting Actions to integers and subtracting them
-# Base.:-(a::Action, b::Action) = Int(a) - Int(b)
+@with_kw mutable struct Observation 
+    grade::Float64
+    volume::Float64
+    d_top::Float64
+    d_bottom::Float64
+    sustainability_score::Float64
+end
 
 
-## 4. Defining the POMDP Model (SusMinExPOMDP)
-# This struct defines the POMDP problem.
-# It includes the cost, the state space discretization, transition parameters, and other model-specific parameters.
-
-@with_kw mutable struct SusMinExPOMDP <: POMDP{State, Action, Any}
+@with_kw mutable struct SusMinExPOMDP <: POMDP{State, Action, Observation}
     # Model parameters
     num_targets::Int64 = 5                                      # Number of mining targets
     T::Int64 = 10                                               # Time horizon (years)
@@ -132,123 +120,6 @@ end
 
 end
 
-
-## 5. Defining State Space (POMDPs.states)
-# Generates all possible states based on the discretization of each state variable, creating a list of all combinations.
-
-# function POMDPs.states(p::SusMinExPOMDP)
-#     states = []
-#     for grade in p.grade_discretization
-#         for volume in p.volume_discretization
-#             for d_top in p.d_top_discretization
-#                 for d_bottom in p.d_bottom_discretization
-#                     for sustainability_score in p.sustainability_score_discretization
-#                         for surface_mine_opened in p.surface_mine_opened_discretization
-#                             for underground_mine_opened in p.underground_mine_opened_discretization
-#                                 for time_operated in p.time_operated_discretization
-#                                     push!(states, State(grade, volume, d_top, d_bottom, sustainability_score, surface_mine_opened, underground_mine_opened, time_operated))
-#                                 end
-#                             end
-#                         end
-#                     end
-#                 end
-#             end
-#         end
-#     end
-#     return states
-# end
-
-
-## 6. Defining Action Space (POMDPs.actions)
-# Initial Phase (Exploration or No Action):
-# - Start with exploration or no action, possibly adding a check for high sustainability risk.
-# Transition to Mining (Surface or Underground):
-# - Allow the transition to mining (either surface or underground) only after exploration.
-# Surface Mining:
-# - Allow surface mining actions while the  top depth is less than or equal to 200 meters.
-# - Allow a transition to underground mining once the top depth exceeds 200 meters.
-# Maximizing NPV:
-# - Continue mining (surface or underground) until profitability is achieved, then transition to restoration.
-
-# POMDPs.actions(p::SusMinExPOMDP) = [
-#     EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5,
-#     INVEST_SURFACE1, INVEST_SURFACE2, INVEST_SURFACE3, INVEST_SURFACE4, INVEST_SURFACE5,
-#     INVEST_UNDERGROUND1, INVEST_UNDERGROUND2, INVEST_UNDERGROUND3, INVEST_UNDERGROUND4, INVEST_UNDERGROUND5,
-#     SURFACE_MINE1, SURFACE_MINE2, SURFACE_MINE3, SURFACE_MINE4, SURFACE_MINE5,
-#     UNDERGROUND_MINE1, UNDERGROUND_MINE2, UNDERGROUND_MINE3, UNDERGROUND_MINE4, UNDERGROUND_MINE5,
-#     RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5,
-#     NoAction
-# ]
-
-# function filtered_actions(p::SusMinExPOMDP, s::State)
-#     available_actions = [NoAction]
-
-#     for i in 1:p.num_targets
-#         # **Skip if the site has been restored**
-#         if s.restored[i]
-#             continue
-#         end
-
-#         # **Skip if the sustainability risk is high**
-#         if s.sustainability_score[i] <= -10
-#             continue
-#         end
-
-#         # **Phase 1: Exploration phase**
-#         if !s.explored[i]
-#             # Exploration must occur first
-#             push!(available_actions, Action(Int(EXPLORE1) + i - 1))
-#         end
-
-#         # **Phase 2: Investment phase**
-#         if s.explored[i] && !s.investment_made_surface[i] && !s.investment_made_underground[i]
-#             # **Depth constraints for investment**
-#             if s.d_top[i] < 200
-#                 # Allow investment in surface mining
-#                 push!(available_actions, Action(Int(INVEST_SURFACE1) + i - 1))
-#             end
-#             if s.d_top[i] >= 200
-#                 # Allow investment in underground mining
-#                 push!(available_actions, Action(Int(INVEST_UNDERGROUND1) + i - 1))
-#             end
-#         end
-
-#         # **Phase 3: Mining phase (after investment)**
-#         if s.investment_made_surface[i] || s.investment_made_underground[i]
-#             # **Start surface mining if investment made and not yet opened**
-#             if s.investment_made_surface[i] && !s.surface_mine_opened[i]
-#                 push!(available_actions, Action(Int(SURFACE_MINE1) + i - 1))
-#             end
-
-#             # **Start underground mining if investment made, not yet opened, and depth >= 200**
-#             if s.investment_made_underground[i] && !s.underground_mine_opened[i] && s.d_top[i] >= 200
-#                 push!(available_actions, Action(Int(UNDERGROUND_MINE1) + i - 1))
-#             end
-
-#             # **Continue mining if already opened**
-#             if s.surface_mine_opened[i]
-#                 push!(available_actions, Action(Int(SURFACE_MINE1) + i - 1))
-
-#                 # **Transition to underground mining if depth >= 200 and investment made**
-#                 if s.d_top[i] >= 200 && s.investment_made_underground[i]
-#                     push!(available_actions, Action(Int(UNDERGROUND_MINE1) + i - 1))
-#                 end
-#             end
-
-#             if s.underground_mine_opened[i] && s.d_top[i] >= 200
-#                 push!(available_actions, Action(Int(UNDERGROUND_MINE1) + i - 1))
-#             end
-
-#             # **Phase 4: Restoration phase**
-#             if (s.surface_mine_opened[i] || s.underground_mine_opened[i]) && s.volume[i] <= 0
-#                 # Allow restoration if volume is depleted
-#                 push!(available_actions, Action(Int(RESTORE1) + i - 1))
-#             end
-#         end
-#     end
-
-#     return available_actions
-# end
 
 function filtered_actions(p::SusMinExPOMDP, s::State)
     available_actions = [NoAction]
@@ -319,42 +190,6 @@ function POMDPs.initialstate(p::SusMinExPOMDP)
     return SparseCat([s0, s1], [0.5, 0.5])  # Equal probability for both initial states
 end
 
-# function POMDPs.initialstate(p::SusMinExPOMDP)
-#     s0 = State(
-#         grade = [rand(p.rng, p.grade_discretization) for i in 1:p.num_targets],
-#         volume = [rand(p.rng, p.volume_discretization) for i in 1:p.num_targets],
-#         d_top = [rand(p.rng, p.d_top_discretization) for i in 1:p.num_targets],
-#         d_bottom = [rand(p.rng, p.d_bottom_discretization) for i in 1:p.num_targets],
-#         sustainability_score = [rand(p.rng, p.sustainability_score_discretization) for i in 1:p.num_targets],
-#         surface_mine_opened = [false for i in 1:p.num_targets],
-#         underground_mine_opened = [false for i in 1:p.num_targets],
-#         time_operated = [0 for _ in 1:p.num_targets],
-#         investment_made_surface = [false for _ in 1:p.num_targets],
-#         investment_made_underground = [false for _ in 1:p.num_targets],
-#         explored = [false for _ in 1:p.num_targets],
-#         ore_price_per_ton = p.initial_ore_price_per_ton,  
-#         restored = [false for _ in 1:p.num_targets]       
-#     )
-
-#     s1 = State(
-#         grade = [rand(p.rng, p.grade_discretization) for i in 1:p.num_targets],
-#         volume = [rand(p.rng, p.volume_discretization) for i in 1:p.num_targets],
-#         d_top = [rand(p.rng, p.d_top_discretization) for i in 1:p.num_targets],
-#         d_bottom = [rand(p.rng, p.d_bottom_discretization) for i in 1:p.num_targets],
-#         sustainability_score = [rand(p.rng, p.sustainability_score_discretization) for i in 1:p.num_targets],
-#         surface_mine_opened = [false for i in 1:p.num_targets],
-#         underground_mine_opened = [false for i in 1:p.num_targets],
-#         time_operated = [0 for _ in 1:p.num_targets],
-#         investment_made_surface = [false for _ in 1:p.num_targets],
-#         investment_made_underground = [false for _ in 1:p.num_targets],
-#         explored = [false for _ in 1:p.num_targets],
-#         ore_price_per_ton = p.initial_ore_price_per_ton,  # Initialize with a parameter from the model
-#         restored = [false for _ in 1:p.num_targets]       # Initialize restored status
-#     )
-
-#     return SparseCat([s0, s1], [0.5, 0.5])
-# end
-
 
 ## 8. Transition Function (POMDPs.transition)
 # This function updates the state based on the chosen action, including opening or closing mines, advancing operation time, and degrading resources for active mines.
@@ -421,7 +256,6 @@ function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
     σ = p.ore_price_volatility
     Δt = 1.0  # Assuming time step is one year
     ε = randn(p.rng)  # Standard normal random variable
-
     sp.ore_price_per_ton = s.ore_price_per_ton * exp((μ - 0.5 * σ^2) * Δt + σ * sqrt(Δt) * ε)
 
     return Deterministic(sp)

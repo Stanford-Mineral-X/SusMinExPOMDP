@@ -2,14 +2,11 @@ using Plots
 using Measures
 using POMDPs
 using POMDPTools
-using POMDPSimulators
 using Random
 using ParticleFilters
-#TODO: [Mansur] to add POMCPOW policy
+using SusMinEx
 
-include("../src/pomdp.jl")
-include("../src/policies.jl")
-include("../src/viz.jl")
+#TODO: [Mansur] to add POMCPOW policy
 
 # Define the directory path for saving plots
 save_dir = joinpath(@__DIR__, "..", "images")
@@ -43,7 +40,7 @@ max_steps = 30
 # Simulate with random policy using stepthrough
 @time begin
     random_hist = []
-    sim_iterator = sim_iterator = stepthrough(pomdp, random_policy, belief_updater, b0, s0, max_steps, rng)
+    sim_iterator = sim_iterator = SusMinEx.stepthrough(pomdp, random_policy, belief_updater, b0, s0, max_steps, rng)
     for step in sim_iterator
         push!(random_hist, step)
     end
@@ -103,4 +100,4 @@ display(p_ore_price)
 # display(p_combined)
 
 
-random_hist[2].s 
+# random_hist[2].s 
