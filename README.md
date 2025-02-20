@@ -4,6 +4,8 @@
 
 This repository contains the code for the Sustainable Mineral Exploration POMDP (SusMinExPOMDP) project, which aims to create a POMDP for mineral exploration that consideres sustainability scores of the potential sites.
 
+![Price Simulation](images/prices/price_simulation.gif)
+
 ## Installation
 
 ```julia
