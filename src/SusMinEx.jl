@@ -12,7 +12,9 @@ using StatsBase            # For sampling
 using CSV                  # For reading CSV files
 using DataFrames           # For data manipulation
 using Statistics           # For mean and standard deviation
-using Dates                # For date parsing and extraction
+using Dates  
+using Distributed
+using SharedArrays
 
 
 
@@ -20,7 +22,7 @@ include("pomdp.jl")
 export State, Action, Observation, filtered_actions, stepthrough, SusMinExPOMDP
 
 include("policies.jl")
-export RandPolicy
+export RandPolicy, DespotPolicy
 
 include("viz.jl")
 export parse_hist, plot_results, calculate_incremental_cash_flow, plot_ore_price

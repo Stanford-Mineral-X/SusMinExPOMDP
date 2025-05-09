@@ -6,8 +6,6 @@ using Random
 using ParticleFilters
 using SusMinEx
 
-#TODO: [Mansur] to add POMCPOW policy
-
 # Define the directory path for saving plots
 save_dir = joinpath(@__DIR__, "..", "images")
 
@@ -23,26 +21,33 @@ initial_belief = p0
 
 # Define policies
 random_policy = RandPolicy(pomdp)
+despot_policy = DespotPolicy(pomdp, num_scenarios=100, max_depth=5, rng=rng)
 
 # Define a belief updater
 num_particles = 100
 belief_updater = BootstrapFilter(pomdp, num_particles, rng)
 
 # Initialize belief
-
 b0 = ParticleCollection(support(initial_belief))
 
 # Maximum steps
 max_steps = 30
 
-
-
 # Simulate with random policy using stepthrough
 @time begin
     random_hist = []
-    sim_iterator = sim_iterator = SusMinEx.stepthrough(pomdp, random_policy, belief_updater, b0, s0, max_steps, rng)
+    sim_iterator = SusMinEx.stepthrough(pomdp, random_policy, belief_updater, b0, s0, max_steps, rng)
     for step in sim_iterator
         push!(random_hist, step)
+    end
+end
+
+# Simulate with DESPOT policy using stepthrough
+@time begin
+    despot_hist = []
+    sim_iterator = SusMinEx.stepthrough(pomdp, despot_policy, belief_updater, b0, s0, max_steps, rng)
+    for step in sim_iterator
+        push!(despot_hist, step)
     end
 end
 
@@ -68,36 +73,45 @@ end
 println("  Ore Price per Ton: $(initial_state.ore_price_per_ton)")
 println()
 
-# Parse and plot results for random policy
+# Parse and plot results for both policies
 df_random = parse_hist(pomdp, random_hist)
-p_actions = plot_results(pomdp, df_random)
+df_despot = parse_hist(pomdp, despot_hist)
 
-# Extract ore prices over time from random simulation
-ore_prices = [step.s.ore_price_per_ton for step in random_hist]
-T = length(ore_prices)  # Total number of time steps
+p_actions_random = plot_results(pomdp, df_random);
+p_actions_despot = plot_results(pomdp, df_despot)
 
-# Calculate incremental cash flows
-incremental_cash_flows = calculate_incremental_cash_flow(pomdp, random_hist)
+# Extract ore prices over time from both simulations
+ore_prices_random = [step.s.ore_price_per_ton for step in random_hist]
+ore_prices_despot = [step.s.ore_price_per_ton for step in despot_hist]
+T = length(ore_prices_random)  # Total number of time steps
+
+# Calculate incremental cash flows for both policies
+incremental_cash_flows_random = calculate_incremental_cash_flow(pomdp, random_hist)
+incremental_cash_flows_despot = calculate_incremental_cash_flow(pomdp, despot_hist)
 
 # Plot ore price over time
-p_ore_price = plot_ore_price(ore_prices; T=T)
+p_ore_price = plot_ore_price(ore_prices_random; T=T)
 
-# Plot incremental cash flow over time
-p_cash_flow = plot_incremental_cash_flow(incremental_cash_flows; T=max_steps)
+# Plot incremental cash flow over time for both policies
+p_cash_flow = plot(
+    bar(1:T, incremental_cash_flows_random, label="Random Policy", alpha=0.5),
+    bar(1:T, incremental_cash_flows_despot, label="DESPOT Policy", alpha=0.5),
+    title="Cash Flow Comparison",
+    xlabel="Time Step",
+    ylabel="\$ Value (in Millions)",
+    legend=:outertopright
+)
 
-# Save the plots
-# savefig(p_cash_flow, joinpath(save_dir, "cash_flow_plot.png"))
-# savefig(p_actions, joinpath(save_dir, "p_actions.png"))
-# savefig(p_ore_price, joinpath(save_dir, "p_ore_price.png"))
-
-# Display the plot
+# Display the plots
 display(p_cash_flow)
-display(p_actions)
+display(p_actions_random)
+display(p_actions_despot)
 display(p_ore_price)
 
-# Optionally, combine the plots
-# p_combined = plot(p_actions, p_ore_price, layout=(2, 1))
-# display(p_combined)
-
+# Calculate and print total rewards for comparison
+total_reward_random = sum(incremental_cash_flows_random)
+total_reward_despot = sum(incremental_cash_flows_despot)
+println("Total reward for Random Policy: $total_reward_random")
+println("Total reward for DESPOT Policy: $total_reward_despot")
 
 # random_hist[2].s 
