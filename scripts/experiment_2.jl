@@ -54,7 +54,7 @@ println("Initial state used in the simulation:")
 for target in 1:pomdp.num_targets
     println("  Target $(target):")
     println("    Grade: $(initial_state.grade[target])")
-    println("    Volume: $(initial_state.volume[target])")
+    println("    Tonnage: $(initial_state.tonnage[target])")
     println("    d_top: $(initial_state.d_top[target])")
     println("    d_bottom: $(initial_state.d_bottom[target])")
     println("    Sustainability Score: $(initial_state.sustainability_score[target])")

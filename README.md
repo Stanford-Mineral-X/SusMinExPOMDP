@@ -1,10 +1,9 @@
 # Sustainable Mineral Exploration POMDP (SusMinExPOMDP)
 
-[![Build Status](https://github.com/Stanford-Mineral-X/SusMinExPOMDP/actions/workflows/CI.yml/badge.svg)](https://github.com/Stanford-Mineral-X/SusMinExPOMDP/actions/workflows/CI.yml)
 
-This repository contains the code for the Sustainable Mineral Exploration POMDP (SusMinExPOMDP) project, which aims to create a POMDP for mineral exploration that consideres sustainability scores of the potential sites.
+This repository contains the code for the Sustainable Mineral Exploration POMDP (SusMinExPOMDP) project, which aims to create a POMDP framework for sequential decision-making for multiple assets in mineral exploration and mining development that consideres sustainability scores of the potential sites.
 
-![Price Simulation](images/prices/price_simulation.gif)
+![Actions Over Time](images/experiment_1/00/actions_despot.png)
 
 ## Installation
 
@@ -13,16 +12,72 @@ using Pkg
 Pkg.add(url="https://github.com/Stanford-Mineral-X/SusMinExPOMDP.git")
 ```
 
-## Dev Logs
+## Model Overview
 
-- [x] Met 02/14/2025
-  - [x] Discussed sustainable LCA paper and SDG goals.
-  - [x] Added a new `stepthrough` function to `pomdp.jl` to allow policies call `action(policy, belief, state)` where `state` is used to determine the valid action spaces.
-  - [ ] TODOs for the next meeting:
-    - [ ] Check depth logic.
-    - [ ] Change volume to tonnage
-    - [ ] Fix overlapping plot
-    - [ ] Add POMDP policy
+The `SusMinExPOMDP` framework models mineral exploration as a sequential decision-making problem under uncertainty, integrating geological uncertainty, economic market fluctuations, and sustainability constraints.
+
+### Key Components
+- **State Space**: 
+  - **Geological**: Ore grade, tonnage, and depth for multiple targets.
+  - **Financial**: Dynamic ore price (GBM model) and CAPEX budget.
+  - **Sustainability**: Social/Environmental scores that degrade with mining and improve with restoration.
+- **Action Space**:
+  - **Explore**: Drill to reduce geological uncertainty.
+  - **Invest**: Open Surface or Underground mines.
+  - **Restore**: Rehabilitate sites to recover sustainability scores.
+- **Policies**:
+  - **DESPOT**: Online planning algorithm (POMCT) maximizing expected discounted reward.
+  - **Hierarchical MCDM**: Expert heuristic prioritizing NPV then Information Gain (VoI).
+
+## Experiments
+
+This repository includes several experiment scripts to validate the model and analyze policy behavior.
+
+### Experiment 1: Single Realization Analysis
+Runs a detailed single simulation to visualize the agent's step-by-step decision making.
+- **Purpose**: Debugging and behavior verification.
+- **Output**: Timeline of actions (Explore vs. Invest) and resulting mine status.
+
+### Experiment 2: Policy Comparison (MC Simulation)
+Runs Monte Carlo simulations (e.g., N=100) to statistically compare policies.
+- **Goal**: Benchmark **DESPOT** against **MCDM** and **Random** baselines.
+- **Metrics**: Cumulative Cash Flow, Total Discounted Reward, Risk of Ruin.
+
+![Multi-Assets - Brazil](images/sustainability_layer/brazil_targets.png)
+*Figure: Cumulative cash flow comparison between policies averaged over multiple runs.*
+
+![Policy Comparison - Cumulative Cash Flow](images/experiment_2/00/cumulative_cash_flow.png)
+*Figure: Cumulative cash flow comparison between policies averaged over multiple runs.*
+
+### Experiment 3: Ore Price Dynamics
+Investigates the impact of market volatility on mining decisions.
+- **Goal**: Analyze how price uncertainty affects the timing of investment and exploration.
+
+![Ore Price Evolution](images/prices/price_simulation.gif)
+*Figure: Evolution of ore prices and decision thresholds.*
+
+### Experiment 4: The Sustainability Trap (State of Information)
+Demonstrates the **Value of Information (VoI)** by comparing an **Informed Agent** (Precise Sensors) against an **Uninformed Agent** (Noisy Sensors).
+- **Scenario**: Agents must navigate "Sustainability Traps"—deposits that are profitable but socially risky.
+- **Result**: The Informed agent avoids costly mistakes (investing in unsustainable sites) that bankrupt the Uninformed agent.
+
+| Informed Agent (High Precision) | Uninformed Agent (Low Precision) |
+|---------------------------------|----------------------------------|
+| ![Informed Actions](images/experiment_4/00/actions_informed.png) | ![Uninformed Actions](images/experiment_4/00/actions_uninformed.png) |
+
+![Cash Flow Comparison](images/experiment_4/00/cash_flow_comparison.png)
+*Figure: Cash flow divergence showing the economic value of better sustainability monitoring.*
+
+
+## Sustainability data sets (sustainsim.jl)
+
+- [brazil_biomes -> vetores/Biomas_250mil.zip/lm_bioma_250.shp](https://www.ibge.gov.br/geociencias/informacoes-ambientais/vegetacao/15842-biomas.html?=&t=downloads)
+
+
+- [indigenous_people_land_recognised](https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai%3Atis_poligonais&maxFeatures=10000&outputFormat=application%2Fvnd.google-earth.kml%2Bxml)
+
+- [indigenous_people_land_in_process](https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai:tis_pontos&outputFormat=application%2Fvnd.google-earth.kml%2Bxml)
+
 
 ## Authors
 
@@ -31,27 +86,8 @@ Pkg.add(url="https://github.com/Stanford-Mineral-X/SusMinExPOMDP.git")
 
 ## Acknowledgements
 
-We thank the members of the Stanford Mineral-X industrial affiliates program for their financial support.
+We thank the Stanford Institute of Human-Centered Artificial Intelligence for their financial support and all colleagues from Stanford Mineral-X.
 
 
 ## References
-
-- [Brownian Motion](https://en.wikipedia.org/wiki/Geometric_Brownian_motion)
-
-- [Copper price history 10 years average growth rate](https://ycharts.com/indicators/copper_price)
-    > According to data from YCharts, the average growth rate of the copper price over the last 10 years is approximately 6.60%.
-    
-- [Mineral exploration cost for copper](https://www.spglobal.com/market-intelligence/en/news-insights/research/copper-exploration-budget-trends-2023)
-    > The 2023 Corporate Exploration Strategies series on Capital IQ Pro identified 743 companies exploring for copper — the most in more than a decade — with average spending per company of $4.2 million, a 12% increase from 2022. Copper exploration hit a decade-high of $3.12 billion in 2023, outperforming global non-ferrous exploration, which dipped 3%. The $327 million jump in 2023 is the third consecutive year-over-year increase and pushed copper budgets to the highest since 2013, due to larger allocations by juniors and majors. Late-stage and feasibility work became the preferred stage of development in 2023, outpacing both minesite and early-stage exploration.
-
-- [CAPEX for copper 1](https://www.mining.com/capex-of-top-30-miners-to-grow-6-2-in-2023-but-decline-in-next-two-years-report/)
-
-- [CAPEX for copper 2](https://aheadoftheherd.com/copper-mines-becoming-more-capital-intensive-and-costly-to-run/#:~:text=The%20initial%20capital%20expense%20)
-
-    > The average initial capital expenditure (capex) for building a copper mine has increased significantly over time, from around $4,000–5,000 per tonne of copper in 2000 to over $12,000 per tonne today. The capital intensity of new copper projects has also been increasing, with recent projects requiring over $25,000 per tonne of annual production capacity.
-
-
-- [OPEX for copper](https://www.mining.com/copper-supply-deficit-worse-think/)
-
-    > In 2007 the average operating cost per tonne of copper ore was $14. In 2017 it was $21.
-
+Kloeckner, J., Arief, M., Mantilla Salas, S., Caers, J. Beyond Grade and Tonnage: AI-based Planning considering on resource economics and sustainability, 2026
