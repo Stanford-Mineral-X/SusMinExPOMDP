@@ -1,0 +1,19 @@
+family = sustainability_trap
+campaign = sustainability_trap
+family_parameters (penalties at scale 1) = (T = 30, initial_ore_price_per_ton = 0.012, ore_price_mean_growth = 0.0066, ore_price_volatility = 0.1, cost_explore = 1.0, σ_grade_schedule = [0.01, 0.005, 0.0025], σ_sustainability_score_schedule = [1.0, 0.5, 0.25], cost_sust_warning_penalty = 200.0, cost_sust_catastrophe_penalty = 500.0, min_production_years = 5, shutdown_at_catastrophe = true)
+num_scenarios = 100, base_seed = 2026
+policies = [:pomcpow, :mcdm, :mcdm_sust]
+regimes = [:baseline], high_volatility_factor = 2.0, mean_reversion_speed = 0.3, high_drift = 0.066
+penalty_scales = [1.0, 2.0]
+sust_trap_bad_scores = [-6.0, -8.0]
+conditions = baseline, penalties x1, bad score -6; baseline, penalties x1, bad score -8; baseline, penalties x2, bad score -6; baseline, penalties x2, bad score -8
+pomcpow: tree_queries = 10000, max_depth = 30, ucb_c = 2000.0
+lookahead: scenarios = 30, depth = 5
+rollout: futures = 20, particles = 50, min_advantage_se = 2.0
+num_particles = 1000
+julia = 1.13.2, threads = 24
+cpu = Intel(R) Core(TM) Ultra 9 275HX (24 logical cores)
+memory = 31.4 GB
+os = Windows 10.0.26300
+packages: POMCPOW = 0.3.11, POMDPs = 0.9.6, ParticleFilters = 0.6.1
+started = 2026-11-08 19:03, finished = 2026-11-08 20:13, wall_clock = 70.4 min

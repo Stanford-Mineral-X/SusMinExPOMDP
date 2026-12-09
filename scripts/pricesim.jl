@@ -1,3 +1,27 @@
+# ==================================================================================================
+# PRICE SIMULATION FIGURE (Fig. 2 of the paper) AND ITS ANIMATION
+# ==================================================================================================
+#
+# PROBLEM IT SOLVES:
+#   The paper illustrates the price model with the historical copper price followed by simulated
+#   paths: at every simulated year, an agent looks a few years ahead along many possible price paths
+#   (geometric Brownian motion fitted to the historical series). This script draws that picture for
+#   every simulated year and joins the pictures into an animation.
+#
+# REQUIREMENTS:
+#   This repository's environment (the SusMinEx package) and the historical price series in
+#   report/PCOPPUSDQ.csv.
+#
+# HOW TO USE (from the repository folder):
+#     julia --project=. scripts/pricesim.jl
+#   Change the horizon, the number of paths or the seed in the parameters below.
+#
+# WHAT THE OUTPUT MEANS:
+#   images/prices/price_sim_year_<n>.png: the historical price, the simulated true price up to year n
+#   and the forecast paths that start in year n. images/prices/price_simulation.gif: the same pictures
+#   as an animation, two per second.
+#
+# ==================================================================================================
 using SusMinEx
 using Random
 using Plots

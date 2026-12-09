@@ -1,0 +1,5 @@
+regime,policy_a,policy_b,scenarios,mean_difference,ci_low,ci_high,median_difference,share_a_better,share_tied,p05_difference
+"baseline, penalties x1, bad score -6",Rollout (MCDM + sust.),MCDM + sustainability,100,0.2981924249979966,0.0,0.8945772749939898,0.0,0.01,0.99,0.0
+"baseline, penalties x1, bad score -8",Rollout (MCDM + sust.),MCDM + sustainability,100,6.258592290248139,1.198165016073932,12.727538996725677,0.0,0.06,0.94,0.0
+"baseline, penalties x2, bad score -6",Rollout (MCDM + sust.),MCDM + sustainability,100,0.8382880887195392,0.13022691728301652,1.7977887682930223,0.0,0.06,0.94,0.0
+"baseline, penalties x2, bad score -8",Rollout (MCDM + sust.),MCDM + sustainability,100,6.481304830264783,-0.3263338154918319,14.685381145821681,0.0,0.45,0.52,0.0

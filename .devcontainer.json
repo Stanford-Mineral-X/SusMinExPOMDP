@@ -1,5 +1,5 @@
 {
-	"name": "GeoSteerings",
+	"name": "SusMinExPOMDP",
 	"image": "ghcr.io/julia-vscode/julia-devcontainer",
 
 	"customizations": {

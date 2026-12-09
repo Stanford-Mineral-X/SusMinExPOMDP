@@ -1,0 +1,2 @@
+regime,policy_a,policy_b,scenarios,mean_difference,ci_low,ci_high,median_difference,share_a_better,share_tied,p05_difference
+"baseline, penalties x1",Rollout (MCDM + sust.),MCDM + sustainability,100,224.86113748913937,158.42499205821082,297.50389612556216,141.536354619132,0.84,0.0,-129.5557380350752

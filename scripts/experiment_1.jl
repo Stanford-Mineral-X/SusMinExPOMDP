@@ -1,3 +1,7 @@
+# NOTE: script of the submitted version of the paper, kept for reference. The revised paper uses
+# scripts/run_campaign.jl and scripts/plot_campaigns.jl instead (see README.md). This script runs
+# against the current model, so its output differs from the submitted figures; its "DESPOT" is the
+# superseded planner (DespotPolicy in src/policies.jl) and its "MCDM" the paper's Myopic NPV policy.
 using Plots
 using Measures
 using POMDPs
@@ -41,9 +45,7 @@ function simulate_policy(pomdp::SusMinExPOMDP, policy; seed::Int, num_particles:
     p0 = initialstate(pomdp)
     s0 = rand(rng, p0)  # draw initial state with the run-local RNG for determinism
     b0 = ParticleCollection(support(p0))
-    # belief_updater = BootstrapFilter(pomdp, num_particles, rng)
-    inner_updater = BootstrapFilter(pomdp, num_particles, rng)
-    belief_updater = SusMinExUpdater(inner_updater)
+    belief_updater = SusMinExUpdater(pomdp, num_particles, rng)
 
     hist = Any[]
     prices = Float64[]
@@ -187,7 +189,7 @@ println("Total reward for MCDM Policy: $total_reward_mcdm")
 
 const EPS_ENT = 1e-12
 
-get_particles(belief) = hasproperty(belief, :particles) ? getfield(belief, :particles) : (bel[:particles] for bel in ());
+get_particles(belief) = particles(belief);
 
 function feature_values(particles, field::Symbol, site::Int)
     if isempty(particles)
@@ -225,7 +227,7 @@ end
 function quick_belief_update_check(; seed_base=0x1234, site::Int=1, field::Symbol=:grade)
     rng_local = MersenneTwister(UInt64(UInt128(seed_base) & UInt128(typemax(UInt64))))
     p = SusMinExPOMDP(rng=rng_local)
-    updater = BootstrapFilter(p, 200, rng_local)
+    updater = BootstrapFilter(p, 200; rng=rng_local)
     p0 = initialstate(p)
     s0 = rand(rng_local, p0)
     b0 = ParticleCollection(support(p0))

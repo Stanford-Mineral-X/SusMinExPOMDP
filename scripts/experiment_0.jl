@@ -1,3 +1,6 @@
+# NOTE: script of the submitted version of the paper, kept for reference. The revised paper uses
+# scripts/run_campaign.jl and scripts/plot_campaigns.jl instead (see README.md). This script runs
+# against the current model, so its output differs from the submitted figures.
 using Plots
 using Measures
 using Random
@@ -47,7 +50,7 @@ random_policy = RandPolicy(pomdp)
 # Define a Belief Updater based on Particle Filtering
 # num_particles determines the accuracy of the belief approximation
 num_particles = 1000
-belief_updater = BootstrapFilter(pomdp, num_particles, rng)
+belief_updater = SusMinExUpdater(pomdp, num_particles, rng)
 
 # --- SIMULATION STATE SETUP ---
 

@@ -1,2 +1,26 @@
 data
 report/Supply Chain.pptx
+# Editor settings and Python caches hold machine-specific paths
+.vscode/
+__pycache__/
+*.pyc
+# Campaign results: only the folders behind the revised paper are tracked (listed in README.md)
+results/*
+!results/campaign_means.csv
+!results/campaign_cross_run.csv
+!results/grade_trap_20261108_185022/
+!results/grade_trap_rollout_20261122_173455/
+!results/sustainability_trap_20261108_190332/
+!results/sustainability_trap_rollout_20261122_173913/
+!results/portfolio_sust_20261108_172007/
+!results/portfolio_sust_precise_20261108_201358/
+!results/portfolio_20261108_211148/
+!results/portfolio_search_20261108_225200/
+!results/portfolio_rule_rollout_20261109_115655/
+!results/portfolio_sust_depth5_20261122_174657/
+!results/portfolio_sust_rollout_10_20261122_180801/
+!results/portfolio_sust_rollout_40_20261122_181547/
+!results/portfolio_sust_rollout_no_margin_20261122_184558/
+!results/portfolio_sust_20261107_183014/
+# The yearly step tables are too large for the repository (up to 80 MB each); a campaign rerun rewrites them
+results/*/steps.csv

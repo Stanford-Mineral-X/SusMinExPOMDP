@@ -14,12 +14,18 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - "1"
+          - "1.13"   # The version that resolved Manifest.toml
         os:
           - ubuntu-latest
         arch:
           - x64
           # - aarch64
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
+    # The runner image has no Julia of its own, so it is installed first
+    - uses: julia-actions/setup-julia@v2
+      with:
+        version: ${{ matrix.version }}
+        arch: ${{ matrix.arch }}
+    # Installs the packages of Manifest.toml and builds them
     - uses: julia-actions/julia-buildpkg@v1

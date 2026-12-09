@@ -1,3 +1,7 @@
+# NOTE: script of the submitted version of the paper, kept for reference. The revised paper uses
+# scripts/run_campaign.jl and scripts/plot_campaigns.jl instead (see README.md). This script runs
+# against the current model, so its output differs from the submitted figures; its "DESPOT" is the
+# superseded planner (DespotPolicy in src/policies.jl) and its "MCDM" the paper's Myopic NPV policy.
 using Plots
 using Measures
 using POMDPs
@@ -156,8 +160,7 @@ function run_trap_simulation(pomdp, policy, s0, b0, max_steps=15)
     b = deepcopy(b0)
     
     # Use robust updater
-    inner_updater = BootstrapFilter(pomdp, 1000, MersenneTwister(1))
-    updater = SusMinExUpdater(inner_updater)
+    updater = SusMinExUpdater(pomdp, 1000, MersenneTwister(1))
     
     # Consistent simulation RNG
     sim_rng = MersenneTwister(9999) 
