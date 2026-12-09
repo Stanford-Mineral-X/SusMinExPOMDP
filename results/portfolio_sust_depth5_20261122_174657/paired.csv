@@ -1,0 +1,4 @@
+regime,policy_a,policy_b,scenarios,mean_difference,ci_low,ci_high,median_difference,share_a_better,share_tied,p05_difference
+"baseline, penalties x1",POMCPOW,MCDM + sustainability,100,-112.79481965661634,-283.2318209680952,26.078435797698766,54.96582933117952,0.56,0.0,-1133.8629647336281
+"high_volatility, penalties x1",POMCPOW,MCDM + sustainability,100,-424.66810158373033,-719.425312058994,-184.2419735684661,-198.2885547668468,0.35,0.0,-2243.4846588531964
+"mean_reverting, penalties x1",POMCPOW,MCDM + sustainability,100,-120.61003233354117,-224.05156852202956,-18.11240015542003,-104.45440943747735,0.44,0.0,-1006.4111891168768

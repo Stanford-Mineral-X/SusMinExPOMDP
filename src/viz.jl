@@ -7,11 +7,30 @@
 # KEY FUNCTIONS:
 #   1. parse_hist: Extractor function to convert generic POMDP history into structured arrays.
 #   2. plot_results: Main timeline visualization of Actions and System States.
+#   2.5 plot_ensemble_results: Action frequencies and mine states over many simulations.
 #   3. plot_incremental_cash_flow: Financial performance verification.
 #   4. plot_grade_distributions: Uncertainty visualization for geological beliefs.
+#   The plots draw their colours from PLOT_COLORS, which stay distinct under red-green colour blindness.
 # ========================================================================================
 
 using Distributions
+
+# --- 0. COLOURS ---
+# Colour-blind-safe palette of Okabe and Ito (2008), as recommended by Wong (2011, Nature Methods 8, 441)
+const OKABE_ITO = (
+    blue           = RGB(0/255, 114/255, 178/255),
+    vermillion     = RGB(213/255, 94/255, 0/255),
+    bluish_green   = RGB(0/255, 158/255, 115/255),
+    reddish_purple = RGB(204/255, 121/255, 167/255),
+    orange         = RGB(230/255, 159/255, 0/255),
+    sky_blue       = RGB(86/255, 180/255, 233/255),
+)
+
+# Colours in the order the plots use them, in the hues of the default palette they replace:
+# 1 active mine (blue), 2 explore (red), 3 invest surface (green), 4 invest underground (purple),
+# 5 restore (gold). Grade distributions use them for targets 1-5.
+const PLOT_COLORS = [OKABE_ITO.blue, OKABE_ITO.vermillion, OKABE_ITO.bluish_green,
+                     OKABE_ITO.reddish_purple, OKABE_ITO.orange]
 
 # --- 1. HISTORY PARSING ---
 # Extracts simulation data (actions, states, times) into a structured NamedTuple
@@ -101,7 +120,7 @@ end
 # - Actions (Explore, Invest, Restore) are overlaid as symbols.
 
 function plot_results(pomdp::SusMinExPOMDP, df::NamedTuple; policyname="Policy", T=30)
-    cols = theme_palette(:auto)
+    cols = PLOT_COLORS
     font_size=15
     
     # Plot size and margins
@@ -187,6 +206,144 @@ function plot_results(pomdp::SusMinExPOMDP, df::NamedTuple; policyname="Policy",
 end
 
 
+# --- 2.5 ENSEMBLE VISUALIZATION ---
+# Averages actions across multiple simulations (like Monte Carlo policy rollouts)
+# and displays them as a Bubble Chart (Action probability) + Heatmap (State probability).
+# Each history is a vector of steps with the action `a` and the state `s` at the start of the step.
+# An action taken in a single simulation keeps a visible symbol (min_bubble_size). The shading has
+# a fixed 0-1 scale, so that plots of different policies compare. If `horizon` is given, a dashed
+# line marks the end of the planning horizon (runs can continue past it until every mine is closed).
+
+function plot_ensemble_results(pomdp::SusMinExPOMDP, hists::Vector; policyname="Policy", T=30, prob_colormap=nothing,
+                               horizon=nothing)
+    N = length(hists)
+
+    # Store counts
+    # Dimensions: (Target, TimeStep)
+    explore_counts      = zeros(Int, pomdp.num_targets, T)
+    invest_surf_counts  = zeros(Int, pomdp.num_targets, T)
+    invest_undr_counts  = zeros(Int, pomdp.num_targets, T)
+    restore_counts      = zeros(Int, pomdp.num_targets, T)
+    active_mine_counts  = zeros(Int, pomdp.num_targets, T)
+
+    explore_range       = [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
+    invest_surf_range   = [INVEST_SURFACE1, INVEST_SURFACE2, INVEST_SURFACE3, INVEST_SURFACE4, INVEST_SURFACE5]
+    invest_undr_range   = [INVEST_UNDERGROUND1, INVEST_UNDERGROUND2, INVEST_UNDERGROUND3, INVEST_UNDERGROUND4, INVEST_UNDERGROUND5]
+    restore_range       = [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
+
+    for hist in hists
+        # Only iterate up to T or length(hist)
+        steps_to_check = min(T, length(hist))
+        for t in 1:steps_to_check
+            step_record = hist[t]
+            a = step_record.a
+            s = step_record.s
+
+            # Action tally
+            if a in explore_range
+                target = Int(a) - Int(EXPLORE1) + 1
+                explore_counts[target, t] += 1
+            elseif a in invest_surf_range
+                target = Int(a) - Int(INVEST_SURFACE1) + 1
+                invest_surf_counts[target, t] += 1
+            elseif a in invest_undr_range
+                target = Int(a) - Int(INVEST_UNDERGROUND1) + 1
+                invest_undr_counts[target, t] += 1
+            elseif a in restore_range
+                target = Int(a) - Int(RESTORE1) + 1
+                restore_counts[target, t] += 1
+            end
+
+            # State tally
+            for i in 1:pomdp.num_targets
+                if s.surface_mine_active[i] || s.underground_mine_active[i]
+                    active_mine_counts[i, t] += 1
+                end
+            end
+        end
+    end
+
+    # Convert counts to arrays for scatter plot (Bubbles)
+    ex_t, ex_tgt, ex_sz = Int[], Int[], Float64[]
+    is_t, is_tgt, is_sz = Int[], Int[], Float64[]
+    iu_t, iu_tgt, iu_sz = Int[], Int[], Float64[]
+    res_t, res_tgt, res_sz = Int[], Int[], Float64[]
+
+    max_bubble_size = 15.0 # Max visual size for 100% probability
+    min_bubble_size = 3.0  # Visual size near 0% probability, so that rare actions stay visible
+    bubble_size(count) = min_bubble_size + (max_bubble_size - min_bubble_size) * (count / N)
+
+    for t in 1:T
+        for i in 1:pomdp.num_targets
+            if explore_counts[i, t] > 0
+                push!(ex_t, t); push!(ex_tgt, i); push!(ex_sz, bubble_size(explore_counts[i, t]))
+            end
+            if invest_surf_counts[i, t] > 0
+                push!(is_t, t); push!(is_tgt, i); push!(is_sz, bubble_size(invest_surf_counts[i, t]))
+            end
+            if invest_undr_counts[i, t] > 0
+                push!(iu_t, t); push!(iu_tgt, i); push!(iu_sz, bubble_size(invest_undr_counts[i, t]))
+            end
+            if restore_counts[i, t] > 0
+                push!(res_t, t); push!(res_tgt, i); push!(res_sz, bubble_size(restore_counts[i, t]))
+            end
+        end
+    end
+
+    cols = PLOT_COLORS
+    font_size = 15
+    cmap = prob_colormap === nothing ? cgrad([:white, :lightgrey, cols[1]], [0.0, 0.5, 1.0]) : prob_colormap
+
+    # Base plot (Empty grid)
+    p0 = scatter(
+        [1], [1], alpha=0, label="", # Invisible point to set up axis
+        xticks=0:5:T, xlims=(0, T+1),
+        yticks=(1:pomdp.num_targets, ["Site $i" for i in 1:pomdp.num_targets]),
+        ylims=(0.5, pomdp.num_targets + 0.5),
+        ylabel="Deposit Site",
+        xlabel="Time (Years)",
+        title="Ensemble Actions & Mine States Over Time ($policyname, N=$N)",
+        size=(1100, 650),
+        legend=:bottomright, # Late years of the first-developed sites; scripts/plot_campaigns.jl replaces it with a strip below the panel, because late restorations can fall there
+        bottom_margin=15mm,
+        left_margin=20mm,
+        right_margin=20mm,
+        top_margin=10mm,
+        titlefont = font(font_size), legendfont = font(11), guidefont = font(font_size), tickfont = font(font_size)
+    )
+
+    # 1. Heatmap overlay (Probability of Mine Active)
+    # We use a custom subtle color scale so bubbles remain visible
+    active_prob = active_mine_counts ./ N
+    heatmap!(p0, 1:T, 1:pomdp.num_targets, active_prob,
+             c=cmap,
+             clims=(0, 1), # Probability scale shared by every policy
+             alpha=0.4, # Semi-transparent
+             colorbar=true,
+             colorbar_title="Prob. Mine is Active")
+
+    # 2. Bubble overlay (Action Probabilities)
+    if length(ex_t) > 0
+        scatter!(p0, ex_t, ex_tgt, markersize=ex_sz, label="EXPLORE", markershape=:star5, markercolor=cols[2], markerstrokewidth=0, alpha=0.8)
+    end
+    if length(is_t) > 0
+        scatter!(p0, is_t, is_tgt, markersize=is_sz, label="INVEST SURF", markershape=:diamond, markercolor=cols[3], markerstrokewidth=0, alpha=0.8)
+    end
+    if length(iu_t) > 0
+        scatter!(p0, iu_t, iu_tgt, markersize=iu_sz, label="INVEST UG", markershape=:diamond, markercolor=cols[4], markerstrokewidth=0, alpha=0.8)
+    end
+    if length(res_t) > 0
+        scatter!(p0, res_t, res_tgt, markersize=res_sz, label="RESTORE", markershape=:utriangle, markercolor=cols[5], markerstrokewidth=0, alpha=0.8)
+    end
+
+    # 3. End of the planning horizon, when the time axis runs past it
+    if horizon !== nothing
+        vline!(p0, [horizon], color=:black, linestyle=:dash, linewidth=1.5, label="PLANNING HORIZON")
+    end
+
+    return p0
+end
+
 # --- 3. FINANCIAL ANALYSIS ---
 # Utilities for tracking and plotting the economic performance (Cash Flow) over time.
 
@@ -270,7 +427,7 @@ function plot_grade_distributions(grade_dists::Vector{Distribution}, grades_init
              )
 
     # Predefine colors for each target distribution
-    cols = theme_palette(:auto)  # Get a color palette suitable for plotting
+    cols = PLOT_COLORS  # Colour-blind-safe palette (section 0)
     
     # Loop through each distribution and add to the plot
     for (i, dist) in enumerate(grade_dists)

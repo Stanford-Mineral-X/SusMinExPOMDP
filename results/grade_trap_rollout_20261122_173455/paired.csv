@@ -1,0 +1,5 @@
+regime,policy_a,policy_b,scenarios,mean_difference,ci_low,ci_high,median_difference,share_a_better,share_tied,p05_difference
+"baseline, penalties x1",Rollout (MCDM + sust.),MCDM + sustainability,100,83.6692009805907,51.50671197407669,118.59281977919201,0.0,0.4,0.51,-81.63904756726208
+"zero_drift, penalties x1",Rollout (MCDM + sust.),MCDM + sustainability,100,50.58693777071576,20.495585334149684,83.72621662684509,0.0,0.25,0.69,-31.405216059596018
+"high_volatility, penalties x1",Rollout (MCDM + sust.),MCDM + sustainability,100,82.65112163826898,48.77284679612724,119.24976565314708,0.0,0.39,0.52,-113.39355109563455
+"mean_reverting, penalties x1",Rollout (MCDM + sust.),MCDM + sustainability,100,49.676465875609665,19.883834580365246,83.60955614007052,0.0,0.25,0.69,-138.9953701624927

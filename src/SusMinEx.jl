@@ -5,9 +5,12 @@
 #   core model, policies, visualization tools, and price simulation utilities.
 #
 # KEY EXPORTS:
-#   - Core POMDP types: `SusMinExPOMDP`, `State`, `Action`, `Observation`
-#   - Policies: `HierarchicalMCDMPolicy`, `DespotPolicy`
-#   - Visualization: `plot_results`, `plot_price_simulations`
+#   - Core POMDP types: `SusMinExPOMDP`, `State`, `Action` (observations are Float64 vectors)
+#   - Policies (names in the revised paper in brackets): `HierarchicalMCDMPolicy` (Myopic NPV),
+#     `SustainableMCDMPolicy` (MCDM), `pomcpow_policy` (POMCPOW), `RolloutPolicy` (Rollout);
+#     `DespotPolicy` is the superseded planner of the submitted paper (see policies.jl)
+#   - Experiment tools: `run_episode`, `episode_metrics`, `policy_summary`, `paired_comparison`
+#   - Visualization: `plot_results`, `plot_ensemble_results`, `plot_price_simulations`
 # ========================================================================================
 
 module SusMinEx
@@ -26,21 +29,27 @@ using DataFrames           # For data manipulation
 using Statistics           # For mean and standard deviation
 using Dates  
 using ParticleFilters      # For SusMinExUpdater
+import POMCPOW             # Online POMDP planner (Sunberg & Kochenderfer, 2018)
 
 
 # --- 2. MODULE INCLUDES & EXPORTS ---
 
 # Core POMDP Model
 include("pomdp.jl")
-export State, Action, Observation, filtered_actions, stepthrough, SusMinExPOMDP, SusMinExUpdater
+export State, Action, filtered_actions, stepthrough, SusMinExPOMDP, SusMinExUpdater
+export reward_components, sample_prior_state
 
 # Decision Policies
 include("policies.jl")
-export RandPolicy, DespotPolicy, HierarchicalMCDMPolicy
+export RandPolicy, DespotPolicy, HierarchicalMCDMPolicy, SustainableMCDMPolicy, RolloutPolicy, pomcpow_policy, pomcpow_action_values
+
+# Experiment Tools (scenario campaigns and their summaries)
+include("experiments.jl")
+export scenario_rng, single_target_state, sample_prior_state_uncertain_sust, run_episode, episode_metrics, policy_summary, paired_comparison
 
 # Visualization Tools
 include("viz.jl")
-export parse_hist, plot_results, calculate_incremental_cash_flow, plot_ore_price, plot_all_price_functions
+export parse_hist, plot_results, plot_ensemble_results, calculate_incremental_cash_flow, plot_ore_price, plot_all_price_functions
 export plot_incremental_cash_flow, plot_price_simulations, plot_grade_distributions
 
 # Price Simulation Logic

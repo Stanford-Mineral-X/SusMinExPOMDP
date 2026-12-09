@@ -1,0 +1,215 @@
+campaign,regime,deposit,policy,runs,cash_flow,economic_value,sustainability_cost,sustainability_cost_discounted,total,total_discounted,years,explorations,investments,share_investing,first_investment_year,share_investing_late
+portfolio_sust_20261108_172007,"high_volatility, penalties x1",all,Rollout (MCDM + sust.),100,9532.600,5705.473,1840.816,987.208,7691.784,4718.265,30.710,9.640,3.210,0.990,2.313,0.010
+portfolio_sust_20261108_172007,"high_volatility, penalties x1",all,MCDM + sustainability,100,9766.117,5870.983,2517.063,1322.888,7249.054,4548.095,30.710,9.230,3.340,0.990,2.253,0.010
+portfolio_sust_20261108_172007,"high_volatility, penalties x1",all,POMCPOW,100,8755.084,5023.522,2096.270,1041.384,6658.814,3982.138,30.550,7.230,3.750,1.000,2.730,0.020
+portfolio_sust_20261108_172007,"high_volatility, penalties x1",all,MCDM (myopic NPV),100,9706.842,5839.651,6950.619,3024.378,2756.222,2815.274,31.150,7.760,4.100,1.000,2.010,0.000
+portfolio_sust_20261108_172007,"mean_reverting, penalties x1",all,Rollout (MCDM + sust.),100,7648.590,4755.724,1666.982,960.821,5981.608,3794.903,30.640,9.200,3.360,1.000,2.170,0.000
+portfolio_sust_20261108_172007,"mean_reverting, penalties x1",all,MCDM + sustainability,100,8143.295,5005.579,2589.147,1365.070,5554.149,3640.510,30.550,8.930,3.500,1.000,2.070,0.000
+portfolio_sust_20261108_172007,"mean_reverting, penalties x1",all,POMCPOW,100,7382.653,4388.369,1909.081,1004.392,5473.573,3383.977,30.660,7.910,3.960,1.000,2.330,0.000
+portfolio_sust_20261108_172007,"mean_reverting, penalties x1",all,MCDM (myopic NPV),100,8685.688,5206.022,7102.308,3107.017,1583.380,2099.005,30.870,7.160,4.310,1.000,2.010,0.000
+portfolio_sust_20261108_172007,"baseline, penalties x1",all,Rollout (MCDM + sust.),100,8110.940,4985.846,1701.168,946.417,6409.773,4039.429,30.430,9.680,3.140,1.000,2.170,0.000
+portfolio_sust_20261108_172007,"baseline, penalties x1",all,MCDM + sustainability,100,8490.730,5211.020,2595.035,1370.535,5895.695,3840.484,30.550,8.990,3.400,1.000,2.070,0.000
+portfolio_sust_20261108_172007,"baseline, penalties x1",all,POMCPOW,100,7842.696,4632.174,2032.391,1052.441,5810.305,3579.733,30.750,7.790,3.730,1.000,2.380,0.000
+portfolio_sust_20261108_172007,"baseline, penalties x1",all,MCDM (myopic NPV),100,8911.188,5353.559,7063.779,3066.600,1847.409,2286.958,31.400,7.480,4.260,1.000,2.010,0.000
+portfolio_sust_precise_20261108_201358,"mean_reverting, penalties x1",all,Rollout (MCDM + sust.),100,7578.192,4697.552,1453.049,803.847,6125.143,3893.705,30.370,9.480,3.170,1.000,2.220,0.000
+portfolio_sust_precise_20261108_201358,"mean_reverting, penalties x1",all,MCDM + sustainability,100,8054.388,4922.946,2362.707,1196.535,5691.681,3726.411,30.450,9.400,3.330,1.000,2.160,0.000
+portfolio_sust_precise_20261108_201358,"mean_reverting, penalties x1",all,POMCPOW,100,7242.082,4355.839,1738.713,904.320,5503.369,3451.519,30.500,7.640,3.690,1.000,2.400,0.000
+portfolio_sust_precise_20261108_201358,"mean_reverting, penalties x1",all,MCDM (myopic NPV),100,8685.688,5206.022,7102.308,3107.017,1583.380,2099.005,30.870,7.160,4.310,1.000,2.010,0.000
+portfolio_sust_precise_20261108_201358,"high_volatility, penalties x1",all,Rollout (MCDM + sust.),100,9417.506,5651.655,1654.185,843.570,7763.321,4808.084,30.640,9.580,3.100,1.000,2.440,0.020
+portfolio_sust_precise_20261108_201358,"high_volatility, penalties x1",all,MCDM + sustainability,100,9754.676,5822.681,2262.742,1140.953,7491.934,4681.729,30.700,9.570,3.180,1.000,2.390,0.020
+portfolio_sust_precise_20261108_201358,"high_volatility, penalties x1",all,POMCPOW,100,8466.440,4898.481,1916.491,942.560,6549.949,3955.921,30.570,7.150,3.650,1.000,2.550,0.020
+portfolio_sust_precise_20261108_201358,"high_volatility, penalties x1",all,MCDM (myopic NPV),100,9706.842,5839.651,6950.619,3024.378,2756.222,2815.274,31.150,7.760,4.100,1.000,2.010,0.000
+portfolio_sust_precise_20261108_201358,"baseline, penalties x1",all,Rollout (MCDM + sust.),100,7916.686,4895.201,1426.656,774.143,6490.030,4121.058,30.340,9.610,3.040,1.000,2.340,0.000
+portfolio_sust_precise_20261108_201358,"baseline, penalties x1",all,MCDM + sustainability,100,8440.676,5153.366,2291.219,1162.154,6149.457,3991.212,30.580,9.620,3.130,1.000,2.260,0.010
+portfolio_sust_precise_20261108_201358,"baseline, penalties x1",all,POMCPOW,100,7590.813,4475.399,1813.154,906.599,5777.658,3568.800,30.690,7.600,3.740,1.000,2.430,0.000
+portfolio_sust_precise_20261108_201358,"baseline, penalties x1",all,MCDM (myopic NPV),100,8911.188,5353.559,7063.779,3066.600,1847.409,2286.958,31.400,7.480,4.260,1.000,2.010,0.000
+portfolio_20261108_211148,"baseline, penalties x1",all,Rollout (MCDM + sust.),100,10156.909,6113.789,1019.947,488.127,9136.963,5625.662,30.770,8.730,3.680,1.000,2.040,0.000
+portfolio_20261108_211148,"baseline, penalties x1",all,MCDM + sustainability,100,10807.377,6418.003,2200.824,973.194,8606.552,5444.809,30.960,8.370,3.750,1.000,2.010,0.000
+portfolio_20261108_211148,"baseline, penalties x1",all,POMCPOW,100,9714.039,5612.089,1192.133,546.331,8521.906,5065.757,30.930,6.880,4.470,1.000,2.170,0.000
+portfolio_20261108_211148,"baseline, penalties x1",all,MCDM (myopic NPV),100,11190.464,6535.429,6677.904,2473.448,4512.561,4061.981,32.520,7.470,4.370,1.000,2.000,0.000
+portfolio_20261108_211148,"mean_reverting, penalties x1",all,Rollout (MCDM + sust.),100,9678.862,5900.351,1062.914,528.498,8615.948,5371.853,30.690,8.800,3.740,1.000,2.010,0.000
+portfolio_20261108_211148,"mean_reverting, penalties x1",all,MCDM + sustainability,100,10260.909,6147.587,2164.572,965.599,8096.337,5181.988,31.040,8.410,3.910,1.000,2.010,0.000
+portfolio_20261108_211148,"mean_reverting, penalties x1",all,POMCPOW,100,9113.891,5399.354,1087.398,518.669,8026.494,4880.685,30.780,7.170,4.520,1.000,2.110,0.000
+portfolio_20261108_211148,"mean_reverting, penalties x1",all,MCDM (myopic NPV),100,10914.561,6367.343,6626.952,2505.409,4287.609,3861.934,31.570,7.320,4.400,1.000,2.000,0.000
+portfolio_20261108_211148,"high_volatility, penalties x1",all,Rollout (MCDM + sust.),100,11655.276,6847.460,1097.017,491.181,10558.259,6356.280,30.570,8.930,3.550,0.990,2.030,0.000
+portfolio_20261108_211148,"high_volatility, penalties x1",all,MCDM + sustainability,100,12156.252,7071.110,1986.373,868.207,10169.880,6202.904,30.520,8.470,3.650,1.000,2.010,0.000
+portfolio_20261108_211148,"high_volatility, penalties x1",all,POMCPOW,100,10718.980,6022.109,1209.088,510.610,9509.892,5511.499,30.740,6.790,4.190,1.000,2.250,0.000
+portfolio_20261108_211148,"high_volatility, penalties x1",all,MCDM (myopic NPV),100,12023.066,7032.595,6516.238,2407.477,5506.827,4625.118,32.120,7.650,4.190,1.000,2.000,0.000
+portfolio_20261108_211148,"high_drift, penalties x1",all,Rollout (MCDM + sust.),100,161191.411,29468.927,6928.385,1012.913,154263.026,28456.014,49.250,8.120,5.310,1.000,15.200,0.650
+portfolio_20261108_211148,"high_drift, penalties x1",all,MCDM + sustainability,100,38020.763,18579.531,5927.352,2155.793,32093.411,16423.738,32.620,6.270,4.940,1.000,2.000,0.000
+portfolio_20261108_211148,"high_drift, penalties x1",all,POMCPOW,100,38175.968,18232.988,4758.036,1697.616,33417.932,16535.372,31.420,5.950,5.100,1.000,2.070,0.000
+portfolio_20261108_211148,"high_drift, penalties x1",all,MCDM (myopic NPV),100,37662.518,18557.100,7986.483,2875.151,29676.035,15681.949,32.780,5.700,5.180,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 2500 queries, depth 30",all,POMCPOW,100,9661.020,5553.173,1342.530,596.812,8318.491,4956.361,30.680,7.060,4.300,1.000,2.220,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 2500 queries, depth 30",all,MCDM (myopic NPV),100,11190.464,6535.429,6677.904,2473.448,4512.561,4061.981,32.520,7.470,4.370,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 2500 queries, depth 30",all,MCDM + sustainability,100,10807.377,6418.003,2200.824,973.194,8606.552,5444.809,30.960,8.370,3.750,1.000,2.010,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 2500 queries, depth 30",all,POMCPOW,100,38015.517,18226.293,4994.552,1787.570,33020.964,16438.723,31.220,5.940,5.060,1.000,2.040,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 2500 queries, depth 30",all,MCDM (myopic NPV),100,37662.518,18557.100,7986.483,2875.151,29676.035,15681.949,32.780,5.700,5.180,1.000,2.000,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 2500 queries, depth 30",all,MCDM + sustainability,100,38020.763,18579.531,5927.352,2155.793,32093.411,16423.738,32.620,6.270,4.940,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 5",all,POMCPOW,100,10290.844,5882.858,1180.843,521.739,9110.001,5361.119,31.980,7.630,3.640,0.990,2.212,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 5",all,MCDM (myopic NPV),100,11190.464,6535.429,6677.904,2473.448,4512.561,4061.981,32.520,7.470,4.370,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 5",all,MCDM + sustainability,100,10807.377,6418.003,2200.824,973.194,8606.552,5444.809,30.960,8.370,3.750,1.000,2.010,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 5",all,POMCPOW,100,40938.661,18833.432,5392.945,1842.499,35545.716,16990.933,33.870,6.370,5.140,1.000,2.080,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 5",all,MCDM (myopic NPV),100,37662.518,18557.100,7986.483,2875.151,29676.035,15681.949,32.780,5.700,5.180,1.000,2.000,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 5",all,MCDM + sustainability,100,38020.763,18579.531,5927.352,2155.793,32093.411,16423.738,32.620,6.270,4.940,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 15",all,POMCPOW,100,9548.499,5582.390,1187.484,540.545,8361.015,5041.845,30.640,7.190,4.420,1.000,2.100,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 15",all,MCDM (myopic NPV),100,11190.464,6535.429,6677.904,2473.448,4512.561,4061.981,32.520,7.470,4.370,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 15",all,MCDM + sustainability,100,10807.377,6418.003,2200.824,973.194,8606.552,5444.809,30.960,8.370,3.750,1.000,2.010,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 15",all,POMCPOW,100,37307.534,18158.223,4770.424,1738.395,32537.110,16419.828,31.240,5.760,5.130,1.000,2.060,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 15",all,MCDM (myopic NPV),100,37662.518,18557.100,7986.483,2875.151,29676.035,15681.949,32.780,5.700,5.180,1.000,2.000,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 15",all,MCDM + sustainability,100,38020.763,18579.531,5927.352,2155.793,32093.411,16423.738,32.620,6.270,4.940,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 30",all,POMCPOW,100,9714.039,5612.089,1192.133,546.331,8521.906,5065.757,30.930,6.880,4.470,1.000,2.170,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 30",all,MCDM (myopic NPV),100,11190.464,6535.429,6677.904,2473.448,4512.561,4061.981,32.520,7.470,4.370,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 10000 queries, depth 30",all,MCDM + sustainability,100,10807.377,6418.003,2200.824,973.194,8606.552,5444.809,30.960,8.370,3.750,1.000,2.010,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 30",all,POMCPOW,100,38175.968,18232.988,4758.036,1697.616,33417.932,16535.372,31.420,5.950,5.100,1.000,2.070,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 30",all,MCDM (myopic NPV),100,37662.518,18557.100,7986.483,2875.151,29676.035,15681.949,32.780,5.700,5.180,1.000,2.000,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 10000 queries, depth 30",all,MCDM + sustainability,100,38020.763,18579.531,5927.352,2155.793,32093.411,16423.738,32.620,6.270,4.940,1.000,2.000,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 40000 queries, depth 30",all,POMCPOW,100,38196.703,18174.647,4717.366,1667.349,33479.337,16507.298,31.400,5.780,5.100,1.000,2.040,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 40000 queries, depth 30",all,MCDM (myopic NPV),100,37662.518,18557.100,7986.483,2875.151,29676.035,15681.949,32.780,5.700,5.180,1.000,2.000,0.000
+portfolio_search_20261108_225200,"high_drift, penalties x1, 40000 queries, depth 30",all,MCDM + sustainability,100,38020.763,18579.531,5927.352,2155.793,32093.411,16423.738,32.620,6.270,4.940,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 40000 queries, depth 30",all,POMCPOW,100,9665.875,5637.342,1178.709,536.539,8487.165,5100.803,30.720,6.990,4.320,1.000,2.120,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 40000 queries, depth 30",all,MCDM (myopic NPV),100,11190.464,6535.429,6677.904,2473.448,4512.561,4061.981,32.520,7.470,4.370,1.000,2.000,0.000
+portfolio_search_20261108_225200,"baseline, penalties x1, 40000 queries, depth 30",all,MCDM + sustainability,100,10807.377,6418.003,2200.824,973.194,8606.552,5444.809,30.960,8.370,3.750,1.000,2.010,0.000
+grade_trap_20261108_185022,"mean_reverting, penalties x1",poor,POMCPOW,42,-251.735,-211.108,4.905,4.960,-256.639,-216.069,15.143,1.905,0.524,0.524,3.364,0.048
+grade_trap_20261108_185022,"mean_reverting, penalties x1",poor,MCDM (myopic NPV),42,-497.134,-410.860,356.800,204.287,-853.934,-615.147,15.000,1.333,0.833,0.833,2.000,0.000
+grade_trap_20261108_185022,"mean_reverting, penalties x1",poor,MCDM + sustainability,42,-326.776,-290.932,6.379,6.845,-333.155,-297.777,15.000,1.643,0.690,0.690,2.034,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",poor,POMCPOW,42,-296.683,-253.563,5.738,5.908,-302.421,-259.471,15.000,1.667,0.619,0.619,2.923,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",poor,MCDM (myopic NPV),42,-494.675,-409.200,356.800,204.287,-851.475,-613.487,15.000,1.333,0.833,0.833,2.000,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",poor,MCDM + sustainability,42,-322.752,-287.727,6.450,6.903,-329.202,-294.630,15.000,1.643,0.690,0.690,2.034,0.000
+grade_trap_20261108_185022,"high_volatility, penalties x1",poor,POMCPOW,42,-171.144,-201.079,20.788,12.699,-191.932,-213.778,15.833,1.500,0.810,0.810,3.676,0.095
+grade_trap_20261108_185022,"high_volatility, penalties x1",poor,MCDM (myopic NPV),42,-230.936,-258.571,407.743,226.265,-638.679,-484.836,15.595,1.238,0.952,0.952,2.775,0.071
+grade_trap_20261108_185022,"high_volatility, penalties x1",poor,MCDM + sustainability,42,-118.462,-170.380,98.593,53.984,-217.054,-224.364,15.571,1.643,0.762,0.762,3.000,0.048
+grade_trap_20261108_185022,"high_volatility, penalties x1",rich,POMCPOW,58,7829.808,5453.141,428.116,242.811,7401.692,5210.330,15.000,1.155,1.000,1.000,2.190,0.000
+grade_trap_20261108_185022,"high_volatility, penalties x1",rich,MCDM (myopic NPV),58,7753.817,5451.231,428.100,245.088,7325.717,5206.143,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_20261108_185022,"high_volatility, penalties x1",rich,MCDM + sustainability,58,7753.817,5451.231,428.100,245.088,7325.717,5206.143,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",rich,POMCPOW,58,5789.772,4057.952,428.109,240.975,5361.663,3816.976,15.034,1.086,1.000,1.000,2.345,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",rich,MCDM (myopic NPV),58,5768.333,4112.670,428.100,245.088,5340.233,3867.582,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",rich,MCDM + sustainability,58,5767.703,4108.755,428.102,244.878,5339.602,3863.877,15.000,1.017,1.000,1.000,2.017,0.000
+grade_trap_20261108_185022,"baseline, penalties x1",poor,POMCPOW,42,-229.786,-232.381,21.057,12.586,-250.843,-244.967,16.048,1.524,0.857,0.857,4.417,0.143
+grade_trap_20261108_185022,"baseline, penalties x1",poor,MCDM (myopic NPV),42,-244.497,-264.898,407.748,222.898,-652.244,-487.796,15.929,1.286,0.952,0.952,3.175,0.095
+grade_trap_20261108_185022,"baseline, penalties x1",poor,MCDM + sustainability,42,-247.677,-236.677,78.636,47.660,-326.312,-284.337,15.190,1.595,0.738,0.738,2.387,0.024
+grade_trap_20261108_185022,"baseline, penalties x1",rich,POMCPOW,58,7623.248,5312.979,428.110,242.795,7195.138,5070.183,15.000,1.103,1.000,1.000,2.190,0.000
+grade_trap_20261108_185022,"baseline, penalties x1",rich,MCDM (myopic NPV),58,7567.175,5323.169,428.100,245.088,7139.075,5078.081,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_20261108_185022,"baseline, penalties x1",rich,MCDM + sustainability,58,7567.175,5323.169,428.100,245.088,7139.075,5078.081,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_20261108_185022,"mean_reverting, penalties x1",rich,POMCPOW,58,5711.495,3992.244,428.121,240.203,5283.374,3752.042,15.069,1.207,1.000,1.000,2.414,0.000
+grade_trap_20261108_185022,"mean_reverting, penalties x1",rich,MCDM (myopic NPV),58,5700.372,4067.909,428.100,245.088,5272.272,3822.822,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_20261108_185022,"mean_reverting, penalties x1",rich,MCDM + sustainability,58,5700.372,4067.909,428.100,245.088,5272.272,3822.822,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_20261108_185022,"mean_reverting, penalties x1",all,POMCPOW,100,3206.939,2226.836,250.370,141.401,2956.569,2085.435,15.100,1.500,0.800,0.800,2.675,0.020
+grade_trap_20261108_185022,"mean_reverting, penalties x1",all,MCDM (myopic NPV),100,3097.420,2186.826,398.154,227.952,2699.266,1958.875,15.000,1.140,0.930,0.930,2.000,0.000
+grade_trap_20261108_185022,"mean_reverting, penalties x1",all,MCDM + sustainability,100,3168.970,2237.196,250.977,145.026,2917.993,2092.170,15.000,1.270,0.870,0.870,2.011,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",all,POMCPOW,100,3233.461,2247.116,250.713,142.247,2982.748,2104.869,15.020,1.330,0.840,0.840,2.524,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",all,MCDM (myopic NPV),100,3137.870,2213.485,398.154,227.952,2739.716,1985.533,15.000,1.140,0.930,0.930,2.000,0.000
+grade_trap_20261108_185022,"zero_drift, penalties x1",all,MCDM + sustainability,100,3209.712,2262.233,251.008,144.929,2958.704,2117.304,15.000,1.280,0.870,0.870,2.023,0.000
+grade_trap_20261108_185022,"high_volatility, penalties x1",all,POMCPOW,100,4469.408,3078.368,257.038,146.164,4212.370,2932.205,15.350,1.300,0.920,0.920,2.739,0.040
+grade_trap_20261108_185022,"high_volatility, penalties x1",all,MCDM (myopic NPV),100,4400.221,3053.114,419.550,237.182,3980.671,2815.932,15.250,1.100,0.980,0.980,2.316,0.030
+grade_trap_20261108_185022,"high_volatility, penalties x1",all,MCDM + sustainability,100,4447.460,3090.154,289.707,164.824,4157.753,2925.330,15.240,1.270,0.900,0.900,2.356,0.020
+grade_trap_20261108_185022,"baseline, penalties x1",all,POMCPOW,100,4324.974,2983.928,257.148,146.108,4067.826,2837.820,15.440,1.280,0.940,0.940,3.043,0.060
+grade_trap_20261108_185022,"baseline, penalties x1",all,MCDM (myopic NPV),100,4286.273,2976.181,419.552,235.768,3866.721,2740.413,15.390,1.120,0.980,0.980,2.480,0.040
+grade_trap_20261108_185022,"baseline, penalties x1",all,MCDM + sustainability,100,4284.937,2988.034,281.325,162.168,4003.612,2825.866,15.080,1.250,0.890,0.890,2.135,0.010
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",bad score,POMCPOW informed,42,2840.448,2213.499,1821.631,1284.043,1018.817,929.456,30.000,1.310,1.000,1.000,2.595,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",bad score,POMCPOW uninformed,42,2798.229,2243.046,1821.600,1318.747,976.629,924.299,30.000,1.000,1.000,1.000,2.048,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",bad score,MCDM (myopic NPV),42,2788.145,2240.745,1821.600,1321.894,966.545,918.851,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",bad score,MCDM + sustainability,42,2788.145,2240.745,1821.600,1321.894,966.545,918.851,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",bad score,POMCPOW informed,42,1608.611,1284.807,1114.840,870.621,493.770,414.186,30.000,1.405,1.000,1.000,3.119,0.024
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",bad score,POMCPOW uninformed,42,1562.413,1294.322,1114.824,901.341,447.589,392.981,30.000,1.238,1.000,1.000,2.333,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",bad score,MCDM (myopic NPV),42,1529.345,1287.198,1114.800,916.208,414.545,370.990,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",bad score,MCDM + sustainability,42,1543.892,1291.735,1114.805,910.434,429.087,381.301,30.000,1.048,1.000,1.000,2.143,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",good score,POMCPOW informed,58,6239.854,4434.424,421.052,241.164,5818.803,4193.260,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",good score,POMCPOW uninformed,58,6235.205,4426.763,421.055,240.756,5814.150,4186.007,30.000,1.034,1.000,1.000,2.034,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",good score,MCDM (myopic NPV),58,6245.156,4437.563,428.100,245.088,5817.056,4192.476,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",good score,MCDM + sustainability,58,6242.309,4435.920,424.572,243.174,5817.737,4192.746,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",good score,POMCPOW informed,58,6167.074,4391.986,737.448,416.850,5429.626,3975.136,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",good score,POMCPOW uninformed,58,6184.288,4368.973,737.460,412.882,5446.827,3956.090,30.000,1.121,1.000,1.000,2.190,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",good score,MCDM (myopic NPV),58,6245.156,4437.563,828.100,466.920,5417.056,3970.644,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",good score,MCDM + sustainability,58,6209.449,4417.106,786.245,444.260,5423.204,3972.846,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",bad score,POMCPOW informed,42,1379.091,760.874,1265.776,690.950,113.315,69.924,30.071,2.333,0.571,0.571,10.917,0.310
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",bad score,POMCPOW uninformed,42,1570.674,1232.622,2214.874,1671.247,-644.200,-438.625,30.000,1.738,1.000,1.000,3.786,0.048
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",bad score,MCDM (myopic NPV),42,1529.345,1287.198,2214.800,1817.975,-685.455,-530.777,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",bad score,MCDM + sustainability,42,1407.904,784.515,1265.838,698.295,142.066,86.220,30.071,2.952,0.571,0.571,10.792,0.262
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",bad score,POMCPOW informed,42,2785.094,2217.147,921.610,664.570,1863.485,1552.576,30.000,1.095,1.000,1.000,2.190,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",bad score,POMCPOW uninformed,42,2788.145,2240.745,921.600,670.950,1866.545,1569.795,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",bad score,MCDM (myopic NPV),42,2788.145,2240.745,921.600,670.950,1866.545,1569.795,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",bad score,MCDM + sustainability,42,2788.145,2240.745,921.600,670.950,1866.545,1569.795,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",good score,POMCPOW informed,58,6237.387,4429.486,421.052,240.953,5816.335,4188.533,30.000,1.000,1.000,1.000,2.017,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",good score,POMCPOW uninformed,58,6269.857,4390.707,421.071,237.487,5848.787,4153.220,30.000,1.190,1.000,1.000,2.328,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",good score,MCDM (myopic NPV),58,6245.156,4437.563,428.100,245.088,5817.056,4192.476,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",good score,MCDM + sustainability,58,6242.309,4435.920,424.572,243.174,5817.737,4192.746,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",good score,POMCPOW informed,58,6170.653,4386.208,737.448,416.065,5433.205,3970.143,30.000,1.000,1.000,1.000,2.034,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",good score,POMCPOW uninformed,58,6273.248,4287.088,744.471,404.191,5528.777,3882.897,30.000,1.466,1.000,1.000,2.966,0.017
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",good score,MCDM (myopic NPV),58,6245.156,4437.563,828.100,466.920,5417.056,3970.644,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",good score,MCDM + sustainability,58,6209.449,4417.106,786.245,444.260,5423.204,3972.846,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",all,POMCPOW informed,100,4769.891,3477.022,1192.805,781.071,3577.086,2695.950,30.000,1.130,1.000,1.000,2.250,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",all,POMCPOW uninformed,100,4762.143,3476.083,1192.799,793.345,3569.344,2682.738,30.000,1.070,1.000,1.000,2.130,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",all,MCDM (myopic NPV),100,4793.211,3514.900,1245.370,826.009,3547.841,2688.891,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -6",all,MCDM + sustainability,100,4772.501,3503.035,1221.094,812.866,3551.407,2690.168,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",all,POMCPOW informed,100,4293.301,3108.721,712.443,505.413,3580.858,2603.307,30.000,1.170,1.000,1.000,2.480,0.010
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",all,POMCPOW uninformed,100,4292.731,3090.225,712.447,516.306,3580.284,2573.919,30.000,1.210,1.000,1.000,2.330,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",all,MCDM (myopic NPV),100,4264.515,3114.410,716.514,526.958,3548.001,2587.452,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -8",all,MCDM + sustainability,100,4268.974,3115.362,714.470,523.424,3554.504,2591.939,30.000,1.020,1.000,1.000,2.060,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",all,POMCPOW informed,100,4788.855,3503.168,631.286,418.995,4157.569,3084.173,30.000,1.040,1.000,1.000,2.080,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",all,POMCPOW uninformed,100,4787.440,3508.635,631.284,421.438,4156.156,3087.198,30.000,1.020,1.000,1.000,2.020,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",all,MCDM (myopic NPV),100,4793.211,3514.900,635.370,423.950,4157.841,3090.950,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x1, bad score -6",all,MCDM + sustainability,100,4791.560,3513.947,633.324,422.840,4158.236,3091.106,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",all,POMCPOW informed,100,4158.197,2863.568,959.346,531.517,3198.851,2332.051,30.030,1.560,0.820,0.820,4.634,0.130
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",all,POMCPOW uninformed,100,4298.166,3004.212,1362.040,936.355,2936.126,2067.858,30.000,1.580,1.000,1.000,3.310,0.030
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",all,MCDM (myopic NPV),100,4264.515,3114.410,1410.514,1034.363,2854.001,2080.047,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_20261108_190332,"baseline, penalties x2, bad score -8",all,MCDM + sustainability,100,4192.800,2891.418,987.674,550.955,3205.126,2340.463,30.030,1.820,0.820,0.820,4.573,0.110
+grade_trap_rollout_20261122_173455,"zero_drift, penalties x1",rich,Rollout (MCDM + sust.),58,5778.836,4092.293,428.114,243.422,5350.723,3848.872,15.000,1.138,1.000,1.000,2.138,0.000
+grade_trap_rollout_20261122_173455,"zero_drift, penalties x1",rich,MCDM + sustainability,58,5767.703,4108.755,428.102,244.878,5339.602,3863.877,15.000,1.017,1.000,1.000,2.017,0.000
+grade_trap_rollout_20261122_173455,"mean_reverting, penalties x1",poor,Rollout (MCDM + sust.),42,-170.585,-151.179,3.410,3.629,-173.994,-154.809,15.000,1.952,0.357,0.357,2.133,0.000
+grade_trap_rollout_20261122_173455,"mean_reverting, penalties x1",poor,MCDM + sustainability,42,-326.776,-290.932,6.379,6.845,-333.155,-297.777,15.000,1.643,0.690,0.690,2.034,0.000
+grade_trap_rollout_20261122_173455,"high_volatility, penalties x1",rich,Rollout (MCDM + sust.),58,7856.396,5458.159,428.122,242.163,7428.273,5215.996,15.000,1.224,1.000,1.000,2.241,0.000
+grade_trap_rollout_20261122_173455,"high_volatility, penalties x1",rich,MCDM + sustainability,58,7753.817,5451.231,428.100,245.088,7325.717,5206.143,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_rollout_20261122_173455,"baseline, penalties x1",rich,Rollout (MCDM + sust.),58,7662.111,5314.515,428.126,241.754,7233.985,5072.761,15.000,1.259,1.000,1.000,2.276,0.000
+grade_trap_rollout_20261122_173455,"baseline, penalties x1",rich,MCDM + sustainability,58,7567.175,5323.169,428.100,245.088,7139.075,5078.081,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_rollout_20261122_173455,"mean_reverting, penalties x1",rich,Rollout (MCDM + sust.),58,5707.610,4048.573,428.112,243.631,5279.498,3804.942,15.000,1.121,1.000,1.000,2.121,0.000
+grade_trap_rollout_20261122_173455,"mean_reverting, penalties x1",rich,MCDM + sustainability,58,5700.372,4067.909,428.100,245.088,5272.272,3822.822,15.000,1.000,1.000,1.000,2.000,0.000
+grade_trap_rollout_20261122_173455,"high_volatility, penalties x1",poor,Rollout (MCDM + sust.),42,81.723,-29.725,27.829,11.456,53.895,-41.182,17.286,2.238,0.548,0.548,8.478,0.286
+grade_trap_rollout_20261122_173455,"high_volatility, penalties x1",poor,MCDM + sustainability,42,-118.462,-170.380,98.593,53.984,-217.054,-224.364,15.571,1.643,0.762,0.762,3.000,0.048
+grade_trap_rollout_20261122_173455,"zero_drift, penalties x1",poor,Rollout (MCDM + sust.),42,-168.906,-149.832,3.412,3.631,-172.318,-153.463,15.000,1.976,0.357,0.357,2.133,0.000
+grade_trap_rollout_20261122_173455,"zero_drift, penalties x1",poor,MCDM + sustainability,42,-322.752,-287.727,6.450,6.903,-329.202,-294.630,15.000,1.643,0.690,0.690,2.034,0.000
+grade_trap_rollout_20261122_173455,"baseline, penalties x1",poor,Rollout (MCDM + sust.),42,-17.851,-69.924,17.133,7.853,-34.984,-77.777,17.190,2.238,0.524,0.524,8.500,0.262
+grade_trap_rollout_20261122_173455,"baseline, penalties x1",poor,MCDM + sustainability,42,-247.677,-236.677,78.636,47.660,-326.312,-284.337,15.190,1.595,0.738,0.738,2.387,0.024
+grade_trap_rollout_20261122_173455,"zero_drift, penalties x1",all,Rollout (MCDM + sust.),100,3280.785,2310.601,249.739,142.710,3031.046,2167.891,15.000,1.490,0.730,0.730,2.137,0.000
+grade_trap_rollout_20261122_173455,"zero_drift, penalties x1",all,MCDM + sustainability,100,3209.712,2262.233,251.008,144.929,2958.704,2117.304,15.000,1.280,0.870,0.870,2.023,0.000
+grade_trap_rollout_20261122_173455,"mean_reverting, penalties x1",all,Rollout (MCDM + sust.),100,3238.769,2284.677,249.737,142.830,2989.032,2141.847,15.000,1.470,0.730,0.730,2.123,0.000
+grade_trap_rollout_20261122_173455,"mean_reverting, penalties x1",all,MCDM + sustainability,100,3168.970,2237.196,250.977,145.026,2917.993,2092.170,15.000,1.270,0.870,0.870,2.011,0.000
+grade_trap_rollout_20261122_173455,"high_volatility, penalties x1",all,Rollout (MCDM + sust.),100,4591.033,3153.247,259.999,145.266,4331.034,3007.981,15.960,1.650,0.810,0.810,4.012,0.120
+grade_trap_rollout_20261122_173455,"high_volatility, penalties x1",all,MCDM + sustainability,100,4447.460,3090.154,289.707,164.824,4157.753,2925.330,15.240,1.270,0.900,0.900,2.356,0.020
+grade_trap_rollout_20261122_173455,"baseline, penalties x1",all,Rollout (MCDM + sust.),100,4436.527,3053.050,255.509,143.515,4181.018,2909.535,15.920,1.670,0.800,0.800,3.987,0.110
+grade_trap_rollout_20261122_173455,"baseline, penalties x1",all,MCDM + sustainability,100,4284.937,2988.034,281.325,162.168,4003.612,2825.866,15.080,1.250,0.890,0.890,2.135,0.010
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -6",bad score,Rollout (MCDM + sust.),42,2788.145,2240.745,921.600,670.950,1866.545,1569.795,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -6",bad score,MCDM + sustainability,42,2788.145,2240.745,921.600,670.950,1866.545,1569.795,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -6",bad score,Rollout (MCDM + sust.),42,2788.145,2240.745,1821.600,1321.894,966.545,918.851,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -6",bad score,MCDM + sustainability,42,2788.145,2240.745,1821.600,1321.894,966.545,918.851,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -8",bad score,Rollout (MCDM + sust.),42,1537.302,1271.316,1088.262,875.824,449.041,395.492,30.000,1.024,0.976,0.976,2.512,0.024
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -8",bad score,MCDM + sustainability,42,1543.892,1291.735,1114.805,910.434,429.087,381.301,30.000,1.048,1.000,1.000,2.143,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -6",good score,Rollout (MCDM + sust.),58,6239.854,4434.424,421.052,241.164,5818.803,4193.260,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -6",good score,MCDM + sustainability,58,6242.309,4435.920,424.572,243.174,5817.737,4192.746,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -8",good score,Rollout (MCDM + sust.),58,6205.421,4414.144,779.224,439.853,5426.197,3974.292,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -8",good score,MCDM + sustainability,58,6209.449,4417.106,786.245,444.260,5423.204,3972.846,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -8",good score,Rollout (MCDM + sust.),58,6239.854,4434.424,421.052,241.164,5818.803,4193.260,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -8",good score,MCDM + sustainability,58,6242.309,4435.920,424.572,243.174,5817.737,4192.746,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -6",good score,Rollout (MCDM + sust.),58,6205.421,4414.144,779.224,439.853,5426.197,3974.292,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -6",good score,MCDM + sustainability,58,6209.449,4417.106,786.245,444.260,5423.204,3972.846,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -8",bad score,Rollout (MCDM + sust.),42,1378.286,734.380,1212.912,634.724,165.374,99.656,30.071,1.000,0.548,0.548,12.000,0.286
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -8",bad score,MCDM + sustainability,42,1407.904,784.515,1265.838,698.295,142.066,86.220,30.071,2.952,0.571,0.571,10.792,0.262
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -6",all,Rollout (MCDM + sust.),100,4790.136,3513.079,631.282,421.675,4158.854,3091.404,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -6",all,MCDM + sustainability,100,4791.560,3513.947,633.324,422.840,4158.236,3091.106,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -6",all,Rollout (MCDM + sust.),100,4770.165,3501.317,1217.022,810.310,3553.143,2691.007,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -6",all,MCDM + sustainability,100,4772.501,3503.035,1221.094,812.866,3551.407,2690.168,30.000,1.000,1.000,1.000,2.000,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -8",all,Rollout (MCDM + sust.),100,4264.783,3105.919,701.280,507.721,3563.503,2598.197,30.000,1.010,0.990,0.990,2.212,0.010
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x1, bad score -8",all,MCDM + sustainability,100,4268.974,3115.362,714.470,523.424,3554.504,2591.939,30.000,1.020,1.000,1.000,2.060,0.000
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -8",all,Rollout (MCDM + sust.),100,4178.025,2868.643,961.373,521.699,3216.652,2346.944,30.030,1.000,0.810,0.810,4.840,0.120
+sustainability_trap_rollout_20261122_173913,"baseline, penalties x2, bad score -8",all,MCDM + sustainability,100,4192.800,2891.418,987.674,550.955,3205.126,2340.463,30.030,1.820,0.820,0.820,4.573,0.110
+portfolio_sust_depth5_20261122_174657,"high_volatility, penalties x1",all,POMCPOW,100,9059.399,5292.526,2279.384,1169.100,6780.015,4123.427,30.710,7.400,3.380,0.990,2.283,0.000
+portfolio_sust_depth5_20261122_174657,"high_volatility, penalties x1",all,MCDM + sustainability,100,9766.117,5870.983,2517.063,1322.888,7249.054,4548.095,30.710,9.230,3.340,0.990,2.253,0.010
+portfolio_sust_depth5_20261122_174657,"baseline, penalties x1",all,POMCPOW,100,8032.666,4850.719,2099.789,1123.029,5932.877,3727.690,30.800,7.690,3.460,0.990,2.242,0.010
+portfolio_sust_depth5_20261122_174657,"baseline, penalties x1",all,MCDM + sustainability,100,8490.730,5211.020,2595.035,1370.535,5895.695,3840.484,30.550,8.990,3.400,1.000,2.070,0.000
+portfolio_sust_depth5_20261122_174657,"mean_reverting, penalties x1",all,POMCPOW,100,7621.223,4618.762,1999.781,1098.862,5621.442,3519.900,30.730,7.520,3.370,0.990,2.131,0.000
+portfolio_sust_depth5_20261122_174657,"mean_reverting, penalties x1",all,MCDM + sustainability,100,8143.295,5005.579,2589.147,1365.070,5554.149,3640.510,30.550,8.930,3.500,1.000,2.070,0.000
+portfolio_sust_rollout_10_20261122_180801,"baseline, penalties x1",all,Rollout (MCDM + sust.),100,8046.158,4991.472,1665.927,950.818,6380.231,4040.654,30.280,9.210,3.150,1.000,2.150,0.000
+portfolio_sust_rollout_10_20261122_180801,"baseline, penalties x1",all,MCDM + sustainability,100,8490.730,5211.020,2595.035,1370.535,5895.695,3840.484,30.550,8.990,3.400,1.000,2.070,0.000
+portfolio_sust_rollout_40_20261122_181547,"baseline, penalties x1",all,Rollout (MCDM + sust.),100,8100.272,4986.145,1616.261,920.799,6484.011,4065.345,30.580,10.060,3.090,1.000,2.200,0.000
+portfolio_sust_rollout_40_20261122_181547,"baseline, penalties x1",all,MCDM + sustainability,100,8490.730,5211.020,2595.035,1370.535,5895.695,3840.484,30.550,8.990,3.400,1.000,2.070,0.000
+portfolio_sust_rollout_no_margin_20261122_184558,"baseline, penalties x1",all,Rollout (MCDM + sust.),100,8018.435,4657.806,1465.121,755.901,6553.314,3901.905,31.080,11.130,2.830,1.000,3.470,0.020
+portfolio_sust_rollout_no_margin_20261122_184558,"baseline, penalties x1",all,MCDM + sustainability,100,8490.730,5211.020,2595.035,1370.535,5895.695,3840.484,30.550,8.990,3.400,1.000,2.070,0.000

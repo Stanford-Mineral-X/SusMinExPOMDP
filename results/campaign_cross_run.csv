@@ -1,0 +1,10 @@
+campaign_a,campaign_b,regime,difference,scenarios,difference_in_a,difference_in_b,mean_change,ci_low,ci_high,share_positive
+portfolio_sust_20261108_172007,portfolio_sust_precise_20261108_201358,"baseline, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,198.945,129.846,69.099,0.938,145.399,0.430
+portfolio_sust_20261108_172007,portfolio_sust_precise_20261108_201358,"high_volatility, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,170.170,126.356,43.814,-41.510,138.242,0.340
+portfolio_sust_20261108_172007,portfolio_sust_precise_20261108_201358,"mean_reverting, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,154.394,167.294,-12.901,-69.085,45.707,0.320
+portfolio_sust_20261108_172007,portfolio_20261108_211148,"baseline, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,198.945,180.854,18.091,-53.488,88.435,0.570
+portfolio_sust_20261108_172007,portfolio_20261108_211148,"high_volatility, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,170.170,153.376,16.794,-71.545,101.075,0.510
+portfolio_sust_20261108_172007,portfolio_20261108_211148,"mean_reverting, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,154.394,189.865,-35.471,-90.242,27.284,0.370
+portfolio_sust_precise_20261108_201358,portfolio_20261108_211148,"baseline, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,129.846,180.854,-51.008,-97.278,-4.048,0.430
+portfolio_sust_precise_20261108_201358,portfolio_20261108_211148,"high_volatility, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,126.356,153.376,-27.020,-109.004,54.374,0.490
+portfolio_sust_precise_20261108_201358,portfolio_20261108_211148,"mean_reverting, penalties x1",Rollout (MCDM + sust.) - MCDM + sustainability,100,167.294,189.865,-22.570,-74.661,32.486,0.400

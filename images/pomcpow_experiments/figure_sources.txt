@@ -1,0 +1,72 @@
+Figures drawn by scripts/plot_campaigns.jl from the campaign folders in results/
+experiment_1/grade_distribution_targets.png: portfolio_sust_20261108_172007, baseline, penalties x1, scenario 28
+experiment_1/price_function.png: portfolio_sust_20261108_172007, baseline, penalties x1, scenario 28
+experiment_1/actions_rollout.png: portfolio_sust_20261108_172007, baseline, penalties x1, scenario 28
+experiment_1/actions_mcdm.png: portfolio_sust_20261108_172007, baseline, penalties x1, scenario 28
+experiment_1/actions_pomcpow.png: portfolio_sust_20261108_172007, baseline, penalties x1, scenario 28
+experiment_1/cash_flow_comparison.png: portfolio_sust_20261108_172007, baseline, penalties x1, scenario 28
+experiment_0/actions_and_states_in_time.png: portfolio_sust_20261108_172007, baseline, penalties x1, scenario 5, MCDM + sustainability
+experiment_2/price_function.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_2/cumulative_cash_flow.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_2/sustainability_cost.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_2/ensemble_actions_rollout.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_2/ensemble_actions_mcdm.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_2/ensemble_actions_pomcpow.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_5/portfolio/price_function_baseline.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_5/portfolio/cumulative_cash_flow_baseline.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_5/portfolio/sustainability_cost_baseline.png: portfolio_sust_20261108_172007, baseline, penalties x1, all scenarios
+experiment_5/portfolio/price_function_high_volatility.png: portfolio_sust_20261108_172007, high_volatility, penalties x1, all scenarios
+experiment_5/portfolio/cumulative_cash_flow_high_volatility.png: portfolio_sust_20261108_172007, high_volatility, penalties x1, all scenarios
+experiment_5/portfolio/sustainability_cost_high_volatility.png: portfolio_sust_20261108_172007, high_volatility, penalties x1, all scenarios
+experiment_5/portfolio/price_function_mean_reverting.png: portfolio_sust_20261108_172007, mean_reverting, penalties x1, all scenarios
+experiment_5/portfolio/cumulative_cash_flow_mean_reverting.png: portfolio_sust_20261108_172007, mean_reverting, penalties x1, all scenarios
+experiment_5/portfolio/sustainability_cost_mean_reverting.png: portfolio_sust_20261108_172007, mean_reverting, penalties x1, all scenarios
+experiment_3/scenario_4/ore_price_evolution.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 4
+experiment_3/scenario_4/actions_comparison.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 4
+experiment_3/scenario_4/belief_evolution.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 4
+experiment_3/scenario_4/tree_search_values.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 4
+experiment_3/scenario_4/cash_flow_comparison.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 4
+experiment_3/scenario_17/ore_price_evolution.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 17
+experiment_3/scenario_17/actions_comparison.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 17
+experiment_3/scenario_17/belief_evolution.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 17
+experiment_3/scenario_17/tree_search_values.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 17
+experiment_3/scenario_17/cash_flow_comparison.png: grade_trap_20261108_185022, baseline, penalties x1, scenario 17
+experiment_3/price_function.png: grade_trap_20261108_185022, baseline, penalties x1, all scenarios
+experiment_3/cumulative_cash_flow.png: grade_trap_20261108_185022, baseline, penalties x1, all scenarios
+experiment_3/sustainability_cost.png: grade_trap_20261108_185022, baseline, penalties x1, all scenarios
+experiment_5/grade_trap/price_function_baseline.png: grade_trap_20261108_185022, baseline, penalties x1, all scenarios
+experiment_5/grade_trap/cumulative_cash_flow_baseline.png: grade_trap_20261108_185022, baseline, penalties x1, all scenarios
+experiment_5/grade_trap/sustainability_cost_baseline.png: grade_trap_20261108_185022, baseline, penalties x1, all scenarios
+experiment_5/grade_trap/price_function_zero_drift.png: grade_trap_20261108_185022, zero_drift, penalties x1, all scenarios
+experiment_5/grade_trap/cumulative_cash_flow_zero_drift.png: grade_trap_20261108_185022, zero_drift, penalties x1, all scenarios
+experiment_5/grade_trap/sustainability_cost_zero_drift.png: grade_trap_20261108_185022, zero_drift, penalties x1, all scenarios
+experiment_5/grade_trap/price_function_high_volatility.png: grade_trap_20261108_185022, high_volatility, penalties x1, all scenarios
+experiment_5/grade_trap/cumulative_cash_flow_high_volatility.png: grade_trap_20261108_185022, high_volatility, penalties x1, all scenarios
+experiment_5/grade_trap/sustainability_cost_high_volatility.png: grade_trap_20261108_185022, high_volatility, penalties x1, all scenarios
+experiment_5/grade_trap/price_function_mean_reverting.png: grade_trap_20261108_185022, mean_reverting, penalties x1, all scenarios
+experiment_5/grade_trap/cumulative_cash_flow_mean_reverting.png: grade_trap_20261108_185022, mean_reverting, penalties x1, all scenarios
+experiment_5/grade_trap/sustainability_cost_mean_reverting.png: grade_trap_20261108_185022, mean_reverting, penalties x1, all scenarios
+experiment_4/scenario_69/ore_price_evolution.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, scenario 69
+experiment_4/scenario_69/actions_comparison.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, scenario 69
+experiment_4/scenario_69/actions_comparison_mcdm.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, scenario 69
+experiment_4/scenario_69/belief_evolution_comparison.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, scenario 69
+experiment_4/scenario_69/cash_flow_comparison.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, scenario 69
+experiment_4/scenario_69/tree_search_values.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, scenario 69
+experiment_4/price_function.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, all scenarios
+experiment_4/cumulative_cash_flow.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, all scenarios
+experiment_4/sustainability_cost.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, all scenarios
+experiment_6/price_function.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, all scenarios
+experiment_6/cumulative_cash_flow_penalties_x1_bad_score_6.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, all scenarios
+experiment_6/sustainability_cost_penalties_x1_bad_score_6.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -6, all scenarios
+experiment_6/cumulative_cash_flow_penalties_x1_bad_score_8.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -8, all scenarios
+experiment_6/sustainability_cost_penalties_x1_bad_score_8.png: sustainability_trap_20261108_190332, baseline, penalties x1, bad score -8, all scenarios
+experiment_6/cumulative_cash_flow_penalties_x2_bad_score_6.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -6, all scenarios
+experiment_6/sustainability_cost_penalties_x2_bad_score_6.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -6, all scenarios
+experiment_6/cumulative_cash_flow_penalties_x2_bad_score_8.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, all scenarios
+experiment_6/sustainability_cost_penalties_x2_bad_score_8.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, all scenarios
+experiment_6/scenario_69/ore_price_evolution.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, scenario 69
+experiment_6/scenario_69/actions_comparison.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, scenario 69
+experiment_6/scenario_69/actions_comparison_mcdm.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, scenario 69
+experiment_6/scenario_69/belief_evolution_comparison.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, scenario 69
+experiment_6/scenario_69/cash_flow_comparison.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, scenario 69
+experiment_6/scenario_69/tree_search_values.png: sustainability_trap_20261108_190332, baseline, penalties x2, bad score -8, scenario 69

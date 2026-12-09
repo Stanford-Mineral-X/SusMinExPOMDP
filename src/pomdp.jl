@@ -7,8 +7,8 @@
 # KEY COMPONENTS:
 #   1. System State (Resource geology, mine status, sustainability scores, financials).
 #   2. Actions (Exploration, Surface/Underground Investment, Restoration).
-#   3. Transition Dynamics (Mining depletion, price evolution, score degradation).
-#   4. Observation Strategy (Noisy geological data, perfect status info).
+#   3. Transition Dynamics (Mining depletion, price evolution, score degradation, minimum mine life).
+#   4. Observation Strategy (Noisy exploration readings, precise production readings, exact price/budget/status).
 #   5. Reward Function (Economic Profit minus Sustainability Penalties).
 # ========================================================================================
 
@@ -43,6 +43,7 @@ using POMDPModelTools: SparseCat, Deterministic
     ore_price_per_ton::Float64                  # Price per ton of ore mined, in Millions of dollars
     restored::Vector{Bool}                      # Boolean vector to track restoration status
     capex_bank::Float64                         # NEW: Accumulated CAPEX budget available (carries over year to year)
+    year::Int64 = 0                             # Years elapsed; exploration and investment end at year T
     
 end
 
@@ -80,36 +81,42 @@ end
     NoAction = 21
 end
 
-# --- 3. OBSERVATION DEFINITION ---
-# The Observation struct defines the data packet received by the agent after an action.
-# It includes noisy geological signals and precise financial/status updates.
+# Action groups
+is_exploration(a::Action) = Int(EXPLORE1) <= Int(a) <= Int(EXPLORE5)
+is_investment(a::Action) = Int(INVEST_SURFACE1) <= Int(a) <= Int(INVEST_UNDERGROUND5)
 
-@with_kw mutable struct Observation 
-    grade::Float64
-    tonnage::Float64
-    d_top::Float64
-    sustainability_score::Float64
-    ore_price_per_ton::Float64
-    capex_bank::Float64
-end
+# --- 3. OBSERVATION DEFINITION ---
+# Observations are Float64 vectors with a fixed layout (n = num_targets, slot helpers in section 8):
+#   4(i-1)+1 .. 4i   Target i: grade, tonnage, d_top, sustainability score.
+#                    Noisy after exploring target i, precise while target i produces,
+#                    and the placeholder -1.0 (no information) otherwise.
+#   4n+1             Ore price (fully observed).
+#   4n+2             CAPEX bank, i.e. the budget (fully observed).
+#   4n+2+i           Mine status of target i (fully observed, see mine_status_code).
 
 # --- 4. POMDP DEFINITION ---
 # The SusMinExPOMDP struct encapsulates the entire POMDP model, 
 # including parameters for transitions and rewards.
 
-@with_kw mutable struct SusMinExPOMDP <: POMDP{State, Action, Observation}
+@with_kw mutable struct SusMinExPOMDP <: POMDP{State, Action, Vector{Float64}}
     # Initialize an RNG parameter
     rng::AbstractRNG = MersenneTwister()  # Default to a new RNG if not provided
 
     # Model parameters
     num_targets::Int64 = 5                                         # Number of mining targets
-    T::Int64 = 30                                                  # Time horizon (years)
+    T::Int64 = 30                                                  # Planning horizon (years): exploration and investment only before year T, then open mines are wound down
+    max_wind_down::Int64 = 40                                      # Safety cap on wind-down years after T (mines close well before)
+    min_production_years::Int64 = 0                                # Minimum mine life: a new mine must produce this many years before it can be closed by choice; before that it closes only if its ore runs out or its score reaches threshold_sust_critical, which shuts it down (0 = no minimum, the earlier rule; the paper's campaigns set 5 in scripts/run_campaign.jl)
+    shutdown_at_catastrophe::Bool = false                          # true: a score at threshold_sust_critical shuts a producing mine down at the end of the year at any age, and restoring it becomes mandatory; false: only within the minimum mine life (the earlier rule when min_production_years = 0; the paper's campaigns set true in scripts/run_campaign.jl)
     discount::Float64 = 0.95                                       # Discount factor for future rewards (Was 0.9)
 
     # Ore price parameters
     initial_ore_price_per_ton::Float64 = 0.009                     # Initial price per ton in Millions of dollars ($9000/ton)
     ore_price_mean_growth::Float64 = 0.066                         # Average growth rate of copper prices over the last 10 years is 6.6%
     ore_price_volatility::Float64 = 0.1                            # Annual volatility (standard deviation)
+    σ_price_likelihood::Float64 = 0.02                             # Width of the price likelihood, as a fraction of the price (used by the planner's search tree)
+    ore_price_mean_reversion::Float64 = 0.0                        # Mean-reversion speed of the log price per year (0 = geometric Brownian motion)
+    ore_price_long_run::Float64 = 0.009                            # Long-run price level for mean reversion (millions of US$ per tonne)
 
     # Exploration costs
     cost_explore::Float64 = 5.0                                    # Cost of exploration in Millions of dollars (Was 100.0)
@@ -204,6 +211,13 @@ end
     # σ_d_bottom_schedule::Vector{Float64} = [10.0, 5.0, 2.5]
     σ_sustainability_score_schedule::Vector{Float64} = [0.1, 0.05, 0.025]
 
+    # Production readings: while a target produces, its grade, remaining tonnage and
+    # sustainability score are measured precisely every year (grade control, production
+    # reconciliation, environmental monitoring)
+    σ_grade_production::Float64 = 0.0005                           # 0.05% Cu
+    σ_tonnage_production::Float64 = 250000.0                       # 0.25 Mt
+    σ_sustainability_score_production::Float64 = 0.1               # Score units
+
 
 end
 
@@ -212,8 +226,14 @@ end
 # Encodes constraints like budget, mine status, and restoration mandates.
 
 function filtered_actions(p::SusMinExPOMDP, s::State)
+    # Exploration and investment are only possible during the planning horizon (year < T).
+    # After it, open mines are wound down and their closure is paid even if the budget is short.
+    planning = s.year < p.T
+    can_pay_closure = s.capex_bank >= p.cost_restore_mine || !planning
+
     # 1. Check for Mandatory Restoration
-    # If any mine has been invested in (surface or underground) but is no longer active (depleted/closed)
+    # If any mine has been invested in (surface or underground) but is no longer active (ore depleted,
+    # or shut down at the catastrophe threshold)
     # AND has not yet been restored, the agent MUST restore it.
     # This blocks all other actions until restoration is complete (or affordable).
     
@@ -227,7 +247,7 @@ function filtered_actions(p::SusMinExPOMDP, s::State)
         if was_opened && is_closed && !s.restored[i]
             # We found a mine that needs restoration.
             # Check if we can afford it.
-            if s.capex_bank >= p.cost_restore_mine
+            if can_pay_closure
                 push!(mandatory_restoration_actions, Action(Int(RESTORE1) + i - 1))
             end
         end
@@ -267,14 +287,14 @@ function filtered_actions(p::SusMinExPOMDP, s::State)
         # 1. Exploration Option (Allowed up to 3 times)
         # Constraint: Cannot explore if already invested (we know the grade from mining)
         # Constraint: Cannot explore if the target is known to be empty (tonnage <= 0)
-        if s.exploration_count[i] < 3 && s.capex_bank >= p.cost_explore && !s.investment_made_surface[i] && !s.investment_made_underground[i] && s.tonnage[i] > 0.0
+        if planning && s.exploration_count[i] < 3 && s.capex_bank >= p.cost_explore && !s.investment_made_surface[i] && !s.investment_made_underground[i] && s.tonnage[i] > 0.0
             push!(available_actions, Action(Int(EXPLORE1) + i - 1))
         end
 
         # 2. Investment Option (Only if explored at least once AND has ore)
         # We use the 'explored' flag to ensure we don't invest in completely unknown sites.
         # We check s.tonnage[i] > 0 to prevent investing in empty/dummy targets.
-        if s.explored[i] && s.tonnage[i] > 0.0
+        if planning && s.explored[i] && s.tonnage[i] > 0.0
             # Enforce mutual exclusion and depth constraints
             
             # Surface Investment
@@ -305,10 +325,12 @@ function filtered_actions(p::SusMinExPOMDP, s::State)
             end
         end
 
-        # Allow restoration at any time if the mine has been invested in (active or not)
-        # This allows the agent to "Emergency Stop" if sustainability is critical, even if ore remains.
-        if (s.investment_made_surface[i] || s.investment_made_underground[i]) && s.capex_bank >= p.cost_restore_mine
-             push!(available_actions, Action(Int(RESTORE1) + i - 1))
+        # Restoration by choice, once the mine has produced for the minimum mine life
+        # (min_production_years). Before that, a mine closes only when its ore runs out or its score
+        # reaches the catastrophe threshold (see the transition); it is then restored as mandated above.
+        if (s.investment_made_surface[i] || s.investment_made_underground[i]) && can_pay_closure &&
+           s.time_operated[i] >= p.min_production_years
+            push!(available_actions, Action(Int(RESTORE1) + i - 1))
         end
     end
     push!(available_actions, NoAction)  # always allow deferral
@@ -326,24 +348,24 @@ function POMDPs.actions(p::SusMinExPOMDP, b)
     # We assume that for 'observable' constraints (budget, flags, explored depths),
     # the belief is consistent or the first particle is a valid proxy.
     
-    s_rep = if hasproperty(b, :particles)
+    s_rep = if b isa AbstractParticleBelief
         # ParticleCollection (usually unweighted from BootstrapFilter)
-        base_s = first(b.particles)
+        base_s = first(particles(b))
         s_copy = deepcopy(base_s)
         
         # Robustly determine explored status and d_top from the ensemble
-        if length(b.particles) > 0
+        if n_particles(b) > 0
             for i in 1:p.num_targets
                 # Check if ANY particle is explored (Exploration is irreversible)
                 # This handles cases where the first particle might be an outlier or stale
-                is_explored = any(s.explored[i] for s in b.particles)
+                is_explored = any(s.explored[i] for s in particles(b))
                 
                 if is_explored
                     s_copy.explored[i] = true
                     # Calculate minimum d_top for this site across ALL particles
                     # This ensures we are robust: if ANY particle thinks it's shallow, we treat it as shallow.
                     # This prevents gambling on uncertain depths.
-                    min_d_top = minimum(s.d_top[i] for s in b.particles)
+                    min_d_top = minimum(s.d_top[i] for s in particles(b))
                     s_copy.d_top[i] = min_d_top
                 end
             end
@@ -381,35 +403,37 @@ end
 # Defines the starting conditions of the simulation.
 # Uses a SparseCat distribution created from a large sample of valid states.
 
+# One state drawn from the prior: grade, tonnage and depth of every target from their prior
+# distributions, the known sustainability scores, and no activity yet
+function sample_prior_state(p::SusMinExPOMDP, rng::AbstractRNG)
+    s = State(
+        grade = [rand(rng, p.grade_distributions[i]) for i in 1:p.num_targets],
+        tonnage = [rand(rng, p.tonnage_discretization[i]) for i in 1:p.num_targets],
+        d_top = Vector{Float64}(undef, p.num_targets),
+        sustainability_score = copy(p.sustainability_score_discretization),
+        surface_mine_active = fill(false, p.num_targets),
+        underground_mine_active = fill(false, p.num_targets),
+        time_operated = fill(0, p.num_targets),
+        investment_made_surface = fill(false, p.num_targets),
+        investment_made_underground = fill(false, p.num_targets),
+        explored = fill(false, p.num_targets),
+        exploration_count = fill(0, p.num_targets),
+        ore_price_per_ton = p.initial_ore_price_per_ton,
+        restored = fill(false, p.num_targets),
+        capex_bank = p.initial_budget
+    )
+
+    # Depth to the top of each orebody, from the discrete prior
+    for i in 1:p.num_targets
+        s.d_top[i] = rand(rng, p.d_top_discretization)
+    end
+    return s
+end
+
 function POMDPs.initialstate(p::SusMinExPOMDP)
     # Build a support of diverse initial states to avoid a degenerate belief.
     K = 1000
-    states = Vector{State}(undef, K)
-    for k in 1:K
-        s = State(
-            grade = [rand(p.rng, p.grade_distributions[i]) for i in 1:p.num_targets],
-            tonnage = [rand(p.rng, p.tonnage_discretization[i]) for i in 1:p.num_targets],
-            d_top = Vector{Float64}(undef, p.num_targets),
-            sustainability_score = copy(p.sustainability_score_discretization),
-            surface_mine_active = fill(false, p.num_targets),
-            underground_mine_active = fill(false, p.num_targets),
-            time_operated = fill(0, p.num_targets),
-            investment_made_surface = fill(false, p.num_targets),
-            investment_made_underground = fill(false, p.num_targets),
-            explored = fill(false, p.num_targets),
-            exploration_count = fill(0, p.num_targets),
-            ore_price_per_ton = p.initial_ore_price_per_ton,
-            restored = fill(false, p.num_targets),
-            capex_bank = p.initial_budget
-        )
-
-        # Ensure d_top < d_bottom per target (Minimum thickness constraint)
-        for i in 1:p.num_targets
-            dtop_rand = rand(p.rng, p.d_top_discretization)
-            s.d_top[i] = dtop_rand
-        end
-        states[k] = s
-    end
+    states = [sample_prior_state(p, p.rng) for _ in 1:K]
     w = fill(1.0 / K, K)
     return SparseCat(states, w)
 end
@@ -418,7 +442,7 @@ end
 # Defines how the state evolves given an action.
 # This includes:
 #   - Deterministic physics (resource depletion, mine opening/closing)
-#   - Stochastic processes (Ore price GBM, Sustainability score degradation)
+#   - Stochastic process (ore price); the sustainability score declines by fixed yearly amounts
 
 # Define a custom distribution for transition that handles price noise in rand()
 struct SusMinExDistribution
@@ -426,6 +450,8 @@ struct SusMinExDistribution
     μ::Float64
     σ::Float64
     Δt::Float64
+    κ::Float64              # Mean-reversion speed of the log price (0 = GBM)
+    log_long_run::Float64   # Log of the long-run price level (used when κ > 0)
 end
 
 # This function updates the state based on the chosen action, including opening or closing mines, advancing operation time, and degrading resources for active mines.
@@ -441,16 +467,25 @@ end
 # We can discretize this to simulate annual changes:
 # 𝑃𝑡+1 = 𝑃𝑡×𝑒(𝜇−1/2𝜎^2)^Δ𝑡+𝜎sqr(Δ𝑡𝜖)
 # Where 𝜖 is a standard normal random variable.
+# With ore_price_mean_reversion = κ > 0, the log price instead reverts to a long-run level P̄
+# (one-factor model of Schwartz, 1997): ln 𝑃𝑡+1 = ln 𝑃𝑡 + κ(ln P̄ − ln 𝑃𝑡)Δ𝑡 + 𝜎 sqrt(Δ𝑡) 𝜖
 
 function Base.rand(rng::AbstractRNG, d::SusMinExDistribution)
     sp = deepcopy(d.sp_deterministic)
     ε = randn(rng)
-    sp.ore_price_per_ton = sp.ore_price_per_ton * exp((d.μ - 0.5 * d.σ^2)*d.Δt + d.σ*sqrt(d.Δt)*ε)
+    if d.κ > 0.0
+        # Mean-reverting log price (Schwartz, 1997)
+        log_price = log(sp.ore_price_per_ton)
+        sp.ore_price_per_ton = exp(log_price + d.κ * (d.log_long_run - log_price) * d.Δt + d.σ * sqrt(d.Δt) * ε)
+    else
+        sp.ore_price_per_ton = sp.ore_price_per_ton * exp((d.μ - 0.5 * d.σ^2)*d.Δt + d.σ*sqrt(d.Δt)*ε)
+    end
     return sp
 end
 
 function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
     sp = deepcopy(s)
+    sp.year += 1
 
     valid_actions = actions(p, s)
     if a ∉ valid_actions
@@ -487,20 +522,16 @@ function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
             capex_spend += p.cost_invest_underground
         end
 
-        # Physics constraint: Underground mining is always possible (but expensive)
-        # We remove the hard depth constraint so the agent can make "bad" decisions and pay the OPEX penalty.
-        # Wait, user requested HARD CONSTRAINT for Underground.
-        # If d_top < 200, the mine CANNOT operate.
+        # Hard constraint: an underground mine operates only if the top of the deposit lies at 200 m
+        # or deeper. The action filter offers the action only then, so the else branch below is a
+        # safeguard that the campaigns never reach.
         if sp.d_top[site_index] >= 200.0
             sp.underground_mine_active[site_index] = true
             sp.surface_mine_active[site_index] = false # Switch mode
         else
-            # Investment made (money spent), but mine CANNOT operate
-            # This effectively punishes the agent for a bad decision
+            # Investment made (money spent), but the mine cannot operate; an active surface mine
+            # stays as it is
             sp.underground_mine_active[site_index] = false
-            # Do not switch off surface if it was active? Or should we?
-            # If we tried to switch and failed, maybe we stay in surface?
-            # For now, let's assume the attempt to switch fails completely.
         end
 
     elseif a in [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
@@ -531,7 +562,7 @@ function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
 
         if is_active_surface || is_active_underground
             sp.time_operated[i] += 1
-            # Apply grade change (Δgrade is negative for depletion, so we add it)
+            # Apply grade change (Δgrade is 0 by default: in the paper, grade does not change with mining)
             sp.grade[i] = max(0.0, sp.grade[i] + p.Δgrade)
 
             if is_active_surface
@@ -590,6 +621,15 @@ function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
             elseif is_active_underground
                 sp.sustainability_score[i] += p.impact_sust_underground
             end
+
+            # A score at the catastrophe threshold shuts the mine down at the end of the year, at any
+            # age with shutdown_at_catastrophe and otherwise within the minimum mine life; restoring
+            # it is then mandatory (see filtered_actions)
+            if sp.sustainability_score[i] <= p.threshold_sust_critical &&
+               (p.shutdown_at_catastrophe || sp.time_operated[i] < p.min_production_years)
+                sp.surface_mine_active[i] = false
+                sp.underground_mine_active[i] = false
+            end
         end
     end
 
@@ -597,19 +637,33 @@ function POMDPs.transition(p::SusMinExPOMDP, s::State, a::Action)
     sp.capex_bank = sp.capex_bank - capex_spend + operational_profit
 
     # Return distribution that handles price noise in rand()
-    return SusMinExDistribution(sp, p.ore_price_mean_growth, p.ore_price_volatility, 1.0)
+    return SusMinExDistribution(sp, p.ore_price_mean_growth, p.ore_price_volatility, 1.0,
+                                p.ore_price_mean_reversion, log(p.ore_price_long_run))
 end
 
 
 # --- 8. OBSERVATION FUNCTION ---
 # Defines the probabilistic relationship between latent State and observed Signals.
 # Features:
-#   - Noisy sensors for geology (grade, tonnage, depth).
-#   - Perfect sensors for financial status and mine operational flags.
+#   - Exploring target i gives noisy grade, tonnage, depth and sustainability readings;
+#     the noise shrinks with each repeated exploration (σ schedules).
+#   - While target i produces, the same variables are measured precisely every year
+#     (σ production parameters), so production reveals the deposit.
+#   - Ore price, budget and mine status are fully observed every step.
+
+# Positions in the observation vector (layout in section 3)
+obs_grade_slot(i::Int) = 4 * (i - 1) + 1
+obs_tonnage_slot(i::Int) = 4 * (i - 1) + 2
+obs_d_top_slot(i::Int) = 4 * (i - 1) + 3
+obs_sustainability_slot(i::Int) = 4 * (i - 1) + 4
+obs_price_slot(p::SusMinExPOMDP) = 4 * p.num_targets + 1
+obs_capex_slot(p::SusMinExPOMDP) = 4 * p.num_targets + 2
+obs_status_slot(p::SusMinExPOMDP, i::Int) = 4 * p.num_targets + 2 + i
 
 # Define a custom distribution that has tight sampling but loose likelihood
-# This is used for variables like Ore Price where we want the simulation to be precise (tight rand)
-# but we don't want the particle filter to kill particles just because their random walk differed (loose pdf).
+# This is used for the Ore Price: the observed value is exact (σ_rand = 0), while the pdf has a
+# width of σ_price_likelihood × price, so the planner's search tree groups simulated futures with
+# similar prices. The belief filter does not weight on it; it copies the observed price.
 struct LooseLikelihoodNormal <: ContinuousUnivariateDistribution
     μ::Float64
     σ_rand::Float64
@@ -622,121 +676,100 @@ Distributions.logpdf(d::LooseLikelihoodNormal, x::Real) = logpdf(Normal(d.μ, d.
 Distributions.minimum(d::LooseLikelihoodNormal) = -Inf
 Distributions.maximum(d::LooseLikelihoodNormal) = Inf
 
-function POMDPs.observation(p::SusMinExPOMDP, s::State, a::Action, sp::State) # s is pre-transition, sp is post-transition
-    if a in [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
-        site_index = Int(a) - Int(EXPLORE1) + 1
-        
-        # Get the number of times this site has been explored (use sp for post-transition count)
-        n_explores = sp.exploration_count[site_index]
+# Observation component that reports an exact value but carries no likelihood information:
+# its pdf is constant, so it never changes particle weights. Used for the -1.0 placeholder of
+# target variables that are not observed in a step, for the depth of a producing target (known
+# since exploration) and for the budget, which the updater copies into every particle.
+# rand() still draws one normal number, so every observation consumes the same random numbers
+# whatever is observed, and policies simulated with the same seed see the same price path.
+struct FlatLikelihood <: ContinuousUnivariateDistribution
+    value::Float64
+end
 
-        # Safety check: If exploration failed (e.g. due to lack of funds/invalid action), 
-        # n_explores might not have incremented (could be 0). In this case, return no observation.
-        if n_explores == 0
-            # Use Normal with small variance as sentinel to match type
-            sentinel_dist = Normal(-1.0, 1e-9)
-            dist_ore_price = LooseLikelihoodNormal(sp.ore_price_per_ton, 1e-9, 1.0)
-            dist_capex_bank = Normal(sp.capex_bank, 1e-9)
-            
-            # Status is ALWAYS observable
-            status_dists = []
-            for i in 1:p.num_targets
-                val = 0.0
-                if sp.restored[i]
-                    val = 4.0
-                elseif sp.surface_mine_active[i]
-                    val = 1.0
-                elseif sp.underground_mine_active[i]
-                    val = 2.0
-                elseif sp.investment_made_surface[i] || sp.investment_made_underground[i]
-                    val = 3.0
-                else
-                    val = 0.0
-                end
-                push!(status_dists, DiscreteNonParametric([val], [1.0]))
-            end
-            
-            return product_distribution(sentinel_dist, sentinel_dist, sentinel_dist, sentinel_dist, dist_ore_price, dist_capex_bank, status_dists...)
-        end
+function Distributions.rand(rng::AbstractRNG, d::FlatLikelihood)
+    randn(rng) # Keeps the random stream aligned across observation kinds
+    return d.value
+end
+Distributions.pdf(d::FlatLikelihood, x::Real) = 1.0
+Distributions.logpdf(d::FlatLikelihood, x::Real) = 0.0
+Distributions.minimum(d::FlatLikelihood) = -Inf
+Distributions.maximum(d::FlatLikelihood) = Inf
 
-        # Determine current sigma based on exploration count
-        # Using Option 1 from SusMinExPOMDP struct:
-        current_σ_grade = p.σ_grade_schedule[min(n_explores, length(p.σ_grade_schedule))]
-        current_σ_tonnage = p.σ_tonnage_schedule[min(n_explores, length(p.σ_tonnage_schedule))]
-        current_σ_d_top = p.σ_d_top_schedule[min(n_explores, length(p.σ_d_top_schedule))]
-        current_σ_sustainability_score = p.σ_sustainability_score_schedule[min(n_explores, length(p.σ_sustainability_score_schedule))]
+# Joint observation distribution: independent components in the slot order of section 3
+struct SusMinExObservationDist
+    components::Vector{UnivariateDistribution}
+end
 
-        # (If using Option 2:
-        #  current_σ_grade = p.σ_grade_base * (p.σ_grade_decay_factor ^ max(0, n_explores - 1))
-        #  and so on for other sigmas)
+Base.rand(rng::AbstractRNG, d::SusMinExObservationDist) = Float64[rand(rng, c) for c in d.components]
+Distributions.logpdf(d::SusMinExObservationDist, o::AbstractVector) = sum(logpdf(c, x) for (c, x) in zip(d.components, o))
+Distributions.pdf(d::SusMinExObservationDist, o::AbstractVector) = exp(logpdf(d, o))
 
-        dist_grade = Normal(sp.grade[site_index], current_σ_grade)
-        dist_tonnage = Normal(sp.tonnage[site_index], current_σ_tonnage)
-        dist_d_top = Normal(sp.d_top[site_index], current_σ_d_top)
-        dist_sustainability_score = Normal(sp.sustainability_score[site_index], current_σ_sustainability_score)
-        
-        # Deterministic observation of global variables (using Normal with negligible noise)
-        # Use LooseLikelihoodNormal for ore_price to prevent particle collapse due to process noise
-        dist_ore_price = LooseLikelihoodNormal(sp.ore_price_per_ton, 1e-9, 1.0)
-        dist_capex_bank = Normal(sp.capex_bank, 1e-9)
-
-        # Deterministic observation of discrete mine status (Fully Observable)
-        # 0.0: Virgin/Inactive (No Investment)
-        # 1.0: Surface Active
-        # 2.0: Underground Active
-        # 3.0: Closed (Invested, Inactive, Not Restored) -> "Zombie"
-        # 4.0: Restored
-        status_dists = []
-        for i in 1:p.num_targets
-            val = 0.0
-            if sp.restored[i]
-                val = 4.0
-            elseif sp.surface_mine_active[i]
-                val = 1.0
-            elseif sp.underground_mine_active[i]
-                val = 2.0
-            elseif sp.investment_made_surface[i] || sp.investment_made_underground[i]
-                # Invested but not active and not restored => Closed
-                val = 3.0
-            else
-                val = 0.0
-            end
-            push!(status_dists, DiscreteNonParametric([val], [1.0]))
-        end
-
-        # Order MUST match the vector construction in pdf(d, o)
-        # 1-6: Continuous vars
-        # 7-11: Discrete Status vars
-        joint_dist = product_distribution(dist_grade, dist_tonnage, dist_d_top, dist_sustainability_score, dist_ore_price, dist_capex_bank, status_dists...)
-        return joint_dist
+# Mine status code of target i (fully observed):
+# 0.0 untouched, 1.0 surface active, 2.0 underground active,
+# 3.0 closed (invested, inactive, not restored), 4.0 restored
+function mine_status_code(s::State, i::Int)
+    if s.restored[i]
+        return 4.0
+    elseif s.surface_mine_active[i]
+        return 1.0
+    elseif s.underground_mine_active[i]
+        return 2.0
+    elseif s.investment_made_surface[i] || s.investment_made_underground[i]
+        return 3.0
     else
-        # Use Normal with small variance as sentinel to match type
-        sentinel_dist = Normal(-1.0, 1e-9)
-        
-        # Return sentinel for site-specific vars, but actual values for global vars
-        dist_ore_price = LooseLikelihoodNormal(sp.ore_price_per_ton, 1e-9, 1.0)
-        dist_capex_bank = Normal(sp.capex_bank, 1e-9)
-        
-        # Status is ALWAYS observable
-        status_dists = []
-        for i in 1:p.num_targets
-            val = 0.0
-            if sp.restored[i]
-                val = 4.0
-            elseif sp.surface_mine_active[i]
-                val = 1.0
-            elseif sp.underground_mine_active[i]
-                val = 2.0
-            elseif sp.investment_made_surface[i] || sp.investment_made_underground[i]
-                val = 3.0
-            else
-                val = 0.0
-            end
-            push!(status_dists, DiscreteNonParametric([val], [1.0]))
-        end
-        
-        # Order MUST match the vector construction in pdf(d, o)
-        return product_distribution(sentinel_dist, sentinel_dist, sentinel_dist, sentinel_dist, dist_ore_price, dist_capex_bank, status_dists...)
+        return 0.0
     end
+end
+
+# What the step s -> sp reveals about target i:
+#   :explore     the action explored target i and the exploration took place
+#   :production  target i produced ore (its operating time increased)
+#   :none        nothing target-specific
+function site_observation_kind(s::State, a::Action, sp::State, i::Int)
+    if a == Action(Int(EXPLORE1) + i - 1) && sp.exploration_count[i] > s.exploration_count[i]
+        return :explore
+    elseif sp.time_operated[i] > s.time_operated[i]
+        return :production
+    else
+        return :none
+    end
+end
+
+# Noise level of the k-th exploration (the last value of the schedule repeats)
+schedule_σ(schedule::Vector{Float64}, k::Int) = schedule[min(k, length(schedule))]
+
+function POMDPs.observation(p::SusMinExPOMDP, s::State, a::Action, sp::State) # s is pre-transition, sp is post-transition
+    components = UnivariateDistribution[]
+
+    # Target readings: noisy after exploration, precise while producing, placeholders otherwise
+    for i in 1:p.num_targets
+        kind = site_observation_kind(s, a, sp, i)
+        if kind == :explore
+            k = sp.exploration_count[i]
+            push!(components, Normal(sp.grade[i], schedule_σ(p.σ_grade_schedule, k)))
+            push!(components, Normal(sp.tonnage[i], schedule_σ(p.σ_tonnage_schedule, k)))
+            push!(components, Normal(sp.d_top[i], schedule_σ(p.σ_d_top_schedule, k)))
+            push!(components, Normal(sp.sustainability_score[i], schedule_σ(p.σ_sustainability_score_schedule, k)))
+        elseif kind == :production
+            push!(components, Normal(sp.grade[i], p.σ_grade_production))
+            push!(components, Normal(sp.tonnage[i], p.σ_tonnage_production))
+            push!(components, FlatLikelihood(sp.d_top[i]))
+            push!(components, Normal(sp.sustainability_score[i], p.σ_sustainability_score_production))
+        else
+            append!(components, [FlatLikelihood(-1.0) for _ in 1:4])
+        end
+    end
+
+    # Fully observed global variables: ore price (exact value) and budget
+    push!(components, LooseLikelihoodNormal(sp.ore_price_per_ton, 0.0, p.σ_price_likelihood * sp.ore_price_per_ton))
+    push!(components, FlatLikelihood(sp.capex_bank))
+
+    # Fully observed mine status of every target
+    for i in 1:p.num_targets
+        push!(components, DiscreteNonParametric([mine_status_code(sp, i)], [1.0]))
+    end
+
+    return SusMinExObservationDist(components)
 end
 
 # --- 9. REWARD FUNCTION ---
@@ -745,8 +778,13 @@ end
 #   - Action costs (exploration, investment, restoration)
 #   - Operational revenues and costs (mining, sustainability penalties)
 #   - Catastrophic penalties for unsustainable states
+# reward_components splits it into cash flow and sustainability cost; the reward is their difference.
 
-function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
+# Cash flow and sustainability cost of taking action 'a' in state 's':
+#   cash: revenue minus mining (OPEX), investment (CAPEX), exploration and restoration costs
+#   sustainability: impacts of exploration, construction and operation plus threshold penalties,
+#                   net of the restoration rebate
+function reward_components(p::SusMinExPOMDP, s::State, a::Action)
     # Check if action is valid in the current state (e.g. sufficient funds)
     # If not, treat as NoAction (no cost, no effect)
     valid_actions = actions(p, s)
@@ -754,33 +792,38 @@ function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
         a = NoAction
     end
 
-    r = 0.0
+    cash = 0.0
+    sustainability = 0.0
     ore_price_per_ton = s.ore_price_per_ton
 
     # --- Action-based costs ---
     if a in [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
-        r -= p.cost_explore
-        r -= p.cost_sust_explore
+        cash -= p.cost_explore
+        sustainability += p.cost_sust_explore
     elseif a in [INVEST_SURFACE1, INVEST_SURFACE2, INVEST_SURFACE3, INVEST_SURFACE4, INVEST_SURFACE5]
-        r -= p.cost_invest_surface
-        r -= p.cost_sust_invest_surface
+        cash -= p.cost_invest_surface
+        sustainability += p.cost_sust_invest_surface
     elseif a in [INVEST_UNDERGROUND1, INVEST_UNDERGROUND2, INVEST_UNDERGROUND3, INVEST_UNDERGROUND4, INVEST_UNDERGROUND5]
-        r -= p.cost_invest_underground
-        r -= p.cost_sust_invest_underground
+        cash -= p.cost_invest_underground
+        sustainability += p.cost_sust_invest_underground
     elseif a in [RESTORE1, RESTORE2, RESTORE3, RESTORE4, RESTORE5]
-        r -= p.cost_restore_mine
-        r += p.value_sust_restoration # Benefit/Rebate
+        cash -= p.cost_restore_mine
+        sustainability -= p.value_sust_restoration # Benefit/Rebate
     end
 
     # --- Operational revenues and costs ---
     for i in 1:p.num_targets
-        if s.surface_mine_active[i]
+        # As in the transition, a mine produces only if it stays active through the year:
+        # restoring it, or switching it from surface to underground, stops production that year
+        stops = a == Action(Int(RESTORE1) + i - 1) ||
+                (a == Action(Int(INVEST_UNDERGROUND1) + i - 1) && s.surface_mine_active[i] && s.d_top[i] >= 200.0)
+        if s.surface_mine_active[i] && !stops
             # Variable OPEX based on tonnage mined
             mined_tonnage = min(s.tonnage[i], p.Δtonnage_surface_mining)
-            
+
             # Base cost per ton
             unit_cost = p.cost_mining_surface_ore_per_ton
-            
+
             # Penalty for Surface Mining on Deep Deposit (> 200m)
             if s.d_top[i] >= 200.0
                 # Dynamic Penalty: Increase multiplier by 0.5 for every 5m (Δd_top) beyond 200m
@@ -789,32 +832,30 @@ function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
                 unit_cost *= multiplier
             end
 
-            op_cost = mined_tonnage * unit_cost
-            r -= op_cost
-            
+            cash -= mined_tonnage * unit_cost
+
             # Progressive Sustainability Cost
             # Base cost + scaling factor based on how negative the score is.
             current_score_penalty = abs(s.sustainability_score[i]) * p.cost_sust_penalty_scaling_surface
-            r -= (p.cost_sust_operate_surface + current_score_penalty)
+            sustainability += p.cost_sust_operate_surface + current_score_penalty
 
-            if mined_tonnage > 0 
-                r += ore_price_per_ton * s.grade[i] * mined_tonnage
+            if mined_tonnage > 0
+                cash += ore_price_per_ton * s.grade[i] * mined_tonnage
             end
 
-        elseif s.underground_mine_active[i]
+        elseif s.underground_mine_active[i] && !stops
             # Variable OPEX based on tonnage mined
             mined_tonnage = min(s.tonnage[i], p.Δtonnage_underground_mining)
-            
+
             unit_cost = p.cost_mining_underground_ore_per_ton
-            op_cost = mined_tonnage * unit_cost
-            r -= op_cost
-            
+            cash -= mined_tonnage * unit_cost
+
             # Progressive Sustainability Cost for Underground
             current_score_penalty = abs(s.sustainability_score[i]) * p.cost_sust_penalty_scaling_underground
-            r -= (p.cost_sust_operate_underground + current_score_penalty)
+            sustainability += p.cost_sust_operate_underground + current_score_penalty
 
-            if mined_tonnage > 0 
-                r += ore_price_per_ton * s.grade[i] * mined_tonnage
+            if mined_tonnage > 0
+                cash += ore_price_per_ton * s.grade[i] * mined_tonnage
             end
         end
     end
@@ -824,19 +865,28 @@ function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
     # The action 'a' might be an attempt to get out of it, or it might have led to it.
     # The reward function evaluates the quality of being in state 's' and taking action 'a'.
     for i in 1:p.num_targets
+        # Only sites with a mine (built and not yet restored) carry these penalties; an untouched
+        # site in a sensitive area costs nothing until it is developed
+        (s.investment_made_surface[i] || s.investment_made_underground[i]) || continue
+
         # Soft Threshold / Warning Zone
         if s.sustainability_score[i] <= p.threshold_sust_warning && s.sustainability_score[i] > p.threshold_sust_critical
-             r -= p.cost_sust_warning_penalty
+             sustainability += p.cost_sust_warning_penalty
         end
 
         # Hard Threshold / Catastrophe
         if s.sustainability_score[i] <= p.threshold_sust_critical
-            r -= p.cost_sust_catastrophe_penalty
+            sustainability += p.cost_sust_catastrophe_penalty
             break # Apply penalty once if any target hits the threshold in this state
         end
     end
 
-    return r
+    return (cash = cash, sustainability = sustainability)
+end
+
+function POMDPs.reward(p::SusMinExPOMDP, s::State, a::Action)
+    rc = reward_components(p, s, a)
+    return rc.cash - rc.sustainability
 end
 
 
@@ -847,11 +897,23 @@ end
 POMDPs.initialize_belief(pomdp::SusMinExPOMDP) = POMDPs.initialstate(pomdp)
 POMDPs.discount(p::SusMinExPOMDP) = p.discount
 
+# An episode ends once the planning horizon is over and every mine has been closed and restored
+# (restoration clears the investment flags), or after max_wind_down further years at the latest.
+# Every mine opened during the horizon is therefore scored over its whole life, closure included.
+function POMDPs.isterminal(p::SusMinExPOMDP, s::State)
+    s.year < p.T && return false
+    s.year >= p.T + p.max_wind_down && return true
+    return !any(s.investment_made_surface[i] || s.investment_made_underground[i] for i in 1:p.num_targets)
+end
+
+# Simulates the policy until the episode ends (planning horizon plus wind-down) or for max_steps
+# steps, whichever comes first
 function stepthrough(pomdp::SusMinExPOMDP, policy, belief_updater, b0, s0, max_steps, rng)
     hist = []
     s = s0
     b = b0
     for t in 1:max_steps
+        isterminal(pomdp, s) && break
         a = action(policy, b)        
         sp = rand(rng, transition(pomdp, s, a))
         o = rand(rng, observation(pomdp, s, a, sp))
@@ -894,77 +956,143 @@ function generate_true_state(p::SusMinExPOMDP, scenario::Symbol=:random)
 end
 
 # --- Custom Updater for Robust Belief Updates ---
-struct SusMinExUpdater{U<:Updater} <: Updater
-    inner_updater::U
+# Factored particle filter. Targets are independent a priori and each observation slot concerns
+# one target variable (or a fully observed global quantity), so the posterior factorizes over
+# target variables. Each target variable is reweighted and resampled on its own: a precise
+# reading of one target no longer collapses the belief about the others, and no reading can
+# leave every particle with zero weight.
+#   - Exploration readings of grade, tonnage and sustainability reweight those variables.
+#   - Depth after an exploration has negligible noise and is copied into all particles.
+#   - Readings of a producing target are precise; its belief is their running average.
+#   - Ore price, budget and mine status are fully observed and copied into all particles.
+struct SusMinExUpdater <: Updater
+    pomdp::SusMinExPOMDP
+    num_particles::Int
+    rng::AbstractRNG
+end
+
+# Particles of a belief: a particle collection, or the uniform SparseCat from initialstate
+belief_particles(b) = b isa AbstractParticleBelief ? particles(b) : support(b)
+
+# Low-variance resampling of n indices from unnormalized weights.
+# If no weight is positive, the weights are ignored so the belief keeps its spread.
+function resample_indices(w::Vector{Float64}, n::Int, rng::AbstractRNG)
+    m = length(w)
+    total = sum(w)
+    if !(total > 0.0 && isfinite(total))
+        @warn "No particle explains the observation; keeping this variable's particles unweighted." maxlog=10
+        w = ones(m)
+        total = Float64(m)
+    end
+    indices = Vector{Int}(undef, n)
+    spacing = total / n
+    u = rand(rng) * spacing
+    c = w[1]
+    j = 1
+    for k in 1:n
+        while u > c && j < m
+            j += 1
+            c += w[j]
+        end
+        indices[k] = j
+        u += spacing
+    end
+    return indices
+end
+
+# Particle weights for one observation slot, computed in log space for numerical stability
+function slot_weights(dists::Vector{SusMinExObservationDist}, o, slot::Int)
+    logw = [logpdf(d.components[slot], o[slot]) for d in dists]
+    max_logw = maximum(logw)
+    return isfinite(max_logw) ? exp.(logw .- max_logw) : zeros(length(logw))
+end
+
+# Set a particle's mine flags for target i from the observed status code (see mine_status_code)
+function sync_mine_status!(s::State, status::Float64, i::Int)
+    if status == 4.0
+        s.restored[i] = true
+        s.surface_mine_active[i] = false
+        s.underground_mine_active[i] = false
+    elseif status == 1.0
+        s.surface_mine_active[i] = true
+        s.underground_mine_active[i] = false
+        s.investment_made_surface[i] = true
+    elseif status == 2.0
+        s.surface_mine_active[i] = false
+        s.underground_mine_active[i] = true
+        s.investment_made_underground[i] = true
+    elseif status == 3.0
+        # Closed: active flags must be false so that mandatory restoration triggers
+        s.surface_mine_active[i] = false
+        s.underground_mine_active[i] = false
+    elseif status == 0.0
+        # Untouched target
+        s.surface_mine_active[i] = false
+        s.underground_mine_active[i] = false
+        s.investment_made_surface[i] = false
+        s.investment_made_underground[i] = false
+        s.restored[i] = false
+    end
+end
+
+# Copy the fully observed quantities (price, budget, mine status) into a particle
+function sync_observed!(p::SusMinExPOMDP, s::State, o)
+    s.ore_price_per_ton = o[obs_price_slot(p)]
+    s.capex_bank = o[obs_capex_slot(p)]
+    for i in 1:p.num_targets
+        sync_mine_status!(s, o[obs_status_slot(p, i)], i)
+    end
 end
 
 function POMDPs.update(up::SusMinExUpdater, b, a, o)
-    # First, run the standard bootstrap filter update
-    b_new = update(up.inner_updater, b, a, o)
-    
-    # Now, enforce the "Full Knowledge" constraint
-    # If the action was EXPLORE, we know the true d_top from the observation
-    if a in [EXPLORE1, EXPLORE2, EXPLORE3, EXPLORE4, EXPLORE5]
-        site_index = Int(a) - Int(EXPLORE1) + 1
-        # Observation o is a Vector{Float64} from product_distribution
-        # Indices: 1:grade, 2:tonnage, 3:d_top, 4:sust, 5:price, 6:capex
-        observed_d_top = o[3]
-        
-        # Force all particles to adopt the observed d_top for this site
-        # This prevents particle deprivation where the true depth is lost
-        if hasproperty(b_new, :particles)
-            for s in b_new.particles
-                s.d_top[site_index] = observed_d_top
-                s.explored[site_index] = true 
+    p = up.pomdp
+    prior = collect(belief_particles(b))
+    m = length(prior)
+    n = up.num_particles
+
+    # Predict: push every particle through the transition model
+    predicted = [rand(up.rng, transition(p, s, a)) for s in prior]
+
+    # What the step revealed about each target (operational flags agree across particles)
+    kinds = [site_observation_kind(prior[1], a, predicted[1], i) for i in 1:p.num_targets]
+    obs_dists = SusMinExObservationDist[]
+    if any(==(:explore), kinds)
+        obs_dists = [observation(p, s, a, sp) for (s, sp) in zip(prior, predicted)]
+    end
+
+    # Start from n predicted particles, then resample every target variable independently
+    new_particles = [deepcopy(predicted[j]) for j in resample_indices(ones(m), n, up.rng)]
+    for i in 1:p.num_targets
+        for (field, slot) in ((:grade, obs_grade_slot(i)), (:tonnage, obs_tonnage_slot(i)),
+                              (:d_top, obs_d_top_slot(i)), (:sustainability_score, obs_sustainability_slot(i)))
+            # Only exploration readings are weighted; depth and production readings are copied below
+            weighted = kinds[i] == :explore && field != :d_top
+            w = weighted ? slot_weights(obs_dists, o, slot) : ones(m)
+            for (k, j) in enumerate(resample_indices(w, n, up.rng))
+                getfield(new_particles[k], field)[i] = getfield(predicted[j], field)[i]
+            end
+        end
+
+        # Depth after an exploration is copied into every particle
+        if kinds[i] == :explore
+            for s in new_particles
+                s.d_top[i] = o[obs_d_top_slot(i)]
+            end
+        elseif kinds[i] == :production
+            # Running average of the yearly readings: the k-th production reading gets weight 1/k.
+            # Predicted values already include the known yearly changes (depletion, score decline).
+            k = predicted[1].time_operated[i]
+            for s in new_particles
+                s.grade[i] = max(0.0, s.grade[i] + (o[obs_grade_slot(i)] - s.grade[i]) / k)
+                s.tonnage[i] = max(0.0, s.tonnage[i] + (o[obs_tonnage_slot(i)] - s.tonnage[i]) / k)
+                s.sustainability_score[i] += (o[obs_sustainability_slot(i)] - s.sustainability_score[i]) / k
             end
         end
     end
-    
-    # Prevent degeneracy in global variables (ore_price, capex_bank)
-    # These are fully observable with high precision, so we sync them across all particles.
-    observed_price = o[5]
-    observed_capex = o[6]
-    
-    if hasproperty(b_new, :particles)
-        for s in b_new.particles
-            s.ore_price_per_ton = observed_price
-            s.capex_bank = observed_capex
-            
-            # Sync discrete mine status
-            # 0.0: Virgin, 1.0: Surf, 2.0: UG, 3.0: Closed, 4.0: Restored
-            for i in 1:length(s.grade) # num_targets
-                status = o[6 + i]
-                if status == 4.0
-                    s.restored[i] = true
-                    s.surface_mine_active[i] = false
-                    s.underground_mine_active[i] = false
-                elseif status == 1.0
-                    s.surface_mine_active[i] = true
-                    s.underground_mine_active[i] = false
-                    s.investment_made_surface[i] = true
-                elseif status == 2.0
-                    s.surface_mine_active[i] = false
-                    s.underground_mine_active[i] = true
-                    s.investment_made_underground[i] = true
-                elseif status == 3.0
-                    # Closed (Zombie)
-                    s.surface_mine_active[i] = false
-                    s.underground_mine_active[i] = false
-                    # Ensure investment flags are set (we don't know which one, but at least one)
-                    # Actually, we can't easily know which one was invested if we just see "Closed".
-                    # But usually the particle history handles this.
-                    # The critical part is ensuring active flags are FALSE so Mandatory Restoration triggers.
-                elseif status == 0.0
-                    # Virgin
-                    s.surface_mine_active[i] = false
-                    s.underground_mine_active[i] = false
-                    s.investment_made_surface[i] = false
-                    s.investment_made_underground[i] = false
-                    s.restored[i] = false
-                end
-            end
-        end
+
+    # Fully observed quantities are identical in every particle
+    for s in new_particles
+        sync_observed!(p, s, o)
     end
-    
-    return b_new
+    return ParticleCollection(new_particles)
 end
